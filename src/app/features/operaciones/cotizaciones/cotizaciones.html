@@ -1,0 +1,231 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Cotizaciones Comerciales</h1>
+      <p>Propuestas económicas multi-ítem para servicios, productos y alquileres</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNueva()">+ Nueva Cotización</button>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>N° Cotización</th>
+          <th>Cliente</th>
+          <th>Emisión / Vence</th>
+          <th>Subtotal</th>
+          <th>IGV (18%)</th>
+          <th>Total</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of cotizaciones(); track c.idCotizacion) {
+          <tr>
+            <td>
+              <strong>{{ c.numeroCotizacion }}</strong>
+              @if (c.codigoSolicitud) {
+                <div style="font-size: 11px; color: var(--mgi-celeste); font-weight: 700;">Ref: {{ c.codigoSolicitud }}</div>
+              }
+            </td>
+            <td>{{ c.clienteNombre }}</td>
+            <td>{{ c.fechaEmision | date: 'dd/MM/yyyy' }} → {{ c.fechaVencimiento | date: 'dd/MM/yyyy' }}</td>
+            <td>S/ {{ c.subtotal | number: '1.2-2' }}</td>
+            <td>S/ {{ c.igv | number: '1.2-2' }}</td>
+            <td><strong>S/ {{ c.total | number: '1.2-2' }}</strong></td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-activo]="c.estado === 'ACEPTADA' || c.estado === 'ENVIADA'"
+                [class.badge-alerta]="c.estado === 'BORRADOR'"
+                [class.badge-inactivo]="c.estado === 'RECHAZADA' || c.estado === 'VENCIDA'"
+              >
+                {{ c.estado }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              @if (!c.enviadaCorreo) {
+                <button type="button" class="btn-celeste-sm" (click)="enviarCorreo(c)">Marcar Enviada</button>
+              }
+              @if (c.estado === 'BORRADOR' || c.estado === 'ENVIADA') {
+                <button type="button" class="btn-amarillo-sm" style="padding: 5px 9px; font-size: 12px;" (click)="cambiarEstado(c, 'ACEPTADA')">
+                  Aceptar
+                </button>
+                <button type="button" class="btn-outline-sm" (click)="cambiarEstado(c, 'RECHAZADA')">Rechazar</button>
+              }
+              <button type="button" class="btn-outline-sm" (click)="exportService.imprimirCotizacion(c)">PDF</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando cotizaciones...' : 'No hay cotizaciones emitidas.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box" style="max-width: 820px;">
+        <div class="modal-header">
+          <h3>Emitir Nueva Cotización</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Cliente</label>
+              <select [(ngModel)]="form.idCliente" name="idCliente" required>
+                @for (cli of clientes(); track cli.idCliente) {
+                  <option [ngValue]="cli.idCliente">{{ cli.razonSocialNombre }} ({{ cli.numeroDocumento }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Solicitud Asociada (Opcional)</label>
+              <select [(ngModel)]="form.idSolicitud" name="idSolicitud">
+                <option [ngValue]="null">-- Sin solicitud previa --</option>
+                @for (sol of solicitudes(); track sol.idSolicitud) {
+                  <option [ngValue]="sol.idSolicitud">{{ sol.codigoSolicitud }} - {{ sol.clienteNombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Fecha de Vencimiento</label>
+              <input type="date" [(ngModel)]="form.fechaVencimiento" name="fechaVencimiento" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Condiciones Comerciales</label>
+              <input type="text" [(ngModel)]="form.condicionesComerciales" name="condicionesComerciales" />
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+            <strong style="color: var(--mgi-azul); font-size: 14px;">Ítems de la Cotización</strong>
+            <button type="button" class="btn-celeste-sm" (click)="agregarLinea()">+ Agregar Línea</button>
+          </div>
+
+          <div class="tabla-card">
+            <table class="mgi-tabla">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Concepto / Catálogo</th>
+                  <th>Cant.</th>
+                  <th>Días</th>
+                  <th>P. Unit (S/)</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track $index; let idx = $index) {
+                  <tr>
+                    <td>
+                      <select
+                        [(ngModel)]="item.tipoItem"
+                        [name]="'tipo_' + idx"
+                        (ngModelChange)="onCambioTipoItem(item)"
+                        style="padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      >
+                        <option value="SERVICIO">Servicio</option>
+                        <option value="PRODUCTO">Producto</option>
+                        <option value="ALQUILER">Alquiler</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        [(ngModel)]="item.idReferencia"
+                        [name]="'ref_' + idx"
+                        (ngModelChange)="onCambioReferencia(item)"
+                        style="padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde); max-width: 210px;"
+                      >
+                        @if (item.tipoItem === 'SERVICIO') {
+                          @for (s of servicios(); track s.idServicio) {
+                            <option [ngValue]="s.idServicio">{{ s.nombre }}</option>
+                          }
+                        } @else if (item.tipoItem === 'PRODUCTO') {
+                          @for (p of productos(); track p.idProducto) {
+                            <option [ngValue]="p.idProducto">{{ p.nombre }} (Stock: {{ p.stockActual }})</option>
+                          }
+                        } @else {
+                          @for (eq of equipos(); track eq.idEquipo) {
+                            <option [ngValue]="eq.idEquipo">{{ eq.codigoInventario }} - {{ eq.nombre }}</option>
+                          }
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="1"
+                        [(ngModel)]="item.cantidad"
+                        [name]="'cant_' + idx"
+                        style="width: 60px; padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="1"
+                        [(ngModel)]="item.diasAlquiler"
+                        [name]="'dias_' + idx"
+                        [disabled]="item.tipoItem !== 'ALQUILER'"
+                        style="width: 60px; padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        step="0.01"
+                        [(ngModel)]="item.precioUnitario"
+                        [name]="'precio_' + idx"
+                        style="width: 90px; padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      />
+                    </td>
+                    <td><strong>S/ {{ subtotalLinea(item) | number: '1.2-2' }}</strong></td>
+                    <td>
+                      @if (items.length > 1) {
+                        <button type="button" class="btn-outline-sm" (click)="quitarLinea(idx)">X</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div style="text-align: right; font-size: 14px; color: var(--mgi-azul-oscuro);">
+            <div>Subtotal: <strong>S/ {{ subtotalGeneral() | number: '1.2-2' }}</strong></div>
+            <div>IGV (18%): <strong>S/ {{ subtotalGeneral() * 0.18 | number: '1.2-2' }}</strong></div>
+            <div style="font-size: 16px; color: var(--mgi-azul);">
+              Total Estimado: <strong>S/ {{ subtotalGeneral() * 1.18 | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Emitir Cotización</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

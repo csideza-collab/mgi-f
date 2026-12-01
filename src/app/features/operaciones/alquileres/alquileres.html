@@ -1,0 +1,177 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Contratos de Alquiler de Equipos</h1>
+      <p>Entrega de maquinaria/equipos, vigencia y control de devolución con inspección</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nuevo Alquiler</button>
+  </div>
+
+  @if (errorMensaje() && !modalNuevoAbierto() && !modalDevolucionAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Contrato</th>
+          <th>Cliente</th>
+          <th>Equipo</th>
+          <th>Vigencia</th>
+          <th>Total (c/ Penalidad)</th>
+          <th>Saldo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of alquileres(); track a.idAlquiler) {
+          <tr>
+            <td><strong>{{ a.numeroContrato }}</strong></td>
+            <td>{{ a.clienteNombre }}</td>
+            <td>{{ a.equipoCodigo }} - {{ a.equipoNombre }}</td>
+            <td>{{ a.fechaInicio | date: 'dd/MM/yyyy' }} → {{ a.fechaFinProgramada | date: 'dd/MM/yyyy' }}</td>
+            <td><strong>S/ {{ a.montoTotalAlquiler | number: '1.2-2' }}</strong></td>
+            <td>S/ {{ a.saldoPendiente | number: '1.2-2' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-alerta]="a.estadoAlquiler === 'ACTIVO'"
+                [class.badge-activo]="a.estadoAlquiler === 'FINALIZADO' || a.estadoAlquiler === 'LIQUIDADO'"
+                [class.badge-inactivo]="a.estadoAlquiler === 'ANULADO'"
+              >
+                {{ a.estadoAlquiler }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              @if (a.estadoAlquiler === 'ACTIVO') {
+                <button type="button" class="btn-celeste-sm" (click)="abrirDevolucion(a)">Registrar Devolución</button>
+              } @else {
+                <span style="font-size: 12px; color: var(--mgi-texto-muted);">{{ a.estadoDevolucion }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando alquileres...' : 'No hay contratos de alquiler registrados.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Nuevo Alquiler -->
+  @if (modalNuevoAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Registrar Contrato de Alquiler</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalNuevoAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarAlquiler()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Cliente</label>
+              <select [(ngModel)]="form.idCliente" name="idCliente" required>
+                @for (c of clientes(); track c.idCliente) {
+                  <option [ngValue]="c.idCliente">{{ c.razonSocialNombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Equipo Disponible</label>
+              <select [(ngModel)]="form.idEquipo" name="idEquipo" (ngModelChange)="recalcularMonto()" required>
+                @for (eq of equiposDisponibles(); track eq.idEquipo) {
+                  <option [ngValue]="eq.idEquipo">
+                    {{ eq.codigoInventario }} - {{ eq.nombre }} (S/ {{ eq.tarifaAlquilerDia }}/día)
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Técnico de Entrega</label>
+              <select [(ngModel)]="form.idTecnicoEntrega" name="idTecnicoEntrega" required>
+                @for (emp of empleados(); track emp.idEmpleado) {
+                  <option [ngValue]="emp.idEmpleado">{{ emp.nombres }} {{ emp.apellidos }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Monto Total Alquiler (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.montoAlquiler" name="montoAlquiler" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Fecha Inicio</label>
+              <input type="date" [(ngModel)]="form.fechaInicio" name="fechaInicio" (ngModelChange)="recalcularMonto()" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Fecha Fin Programada</label>
+              <input type="date" [(ngModel)]="form.fechaFinProgramada" name="fechaFinProgramada" (ngModelChange)="recalcularMonto()" required />
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalNuevoAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Confirmar Entrega</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Devolución -->
+  @if (modalDevolucionAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Devolución e Inspección — {{ alquilerSeleccionado()?.numeroContrato }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalDevolucionAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarDevolucion()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Estado Físico del Equipo</label>
+              <select [(ngModel)]="devForm.estadoDevolucion" name="estadoDevolucion" required>
+                <option value="SIN_DANOS">SIN DAÑOS (Pasa a Disponible)</option>
+                <option value="CON_DANOS">CON DAÑOS (Pasa a Dañado)</option>
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Penalidad por Daños / Mora (S/)</label>
+              <input type="number" step="0.01" min="0" [(ngModel)]="devForm.penalidadDanos" name="penalidadDanos" />
+            </div>
+          </div>
+
+          <div class="campo-form">
+            <label>Observaciones de Inspección Técnica</label>
+            <textarea rows="3" [(ngModel)]="devForm.observacionesInspeccion" name="observacionesInspeccion"></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalDevolucionAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Cerrar Contrato</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

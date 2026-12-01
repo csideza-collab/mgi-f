@@ -1,0 +1,130 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <div>
+      <h1>Resumen Ejecutivo y Financiero</h1>
+      <p>Indicadores consolidados de ventas, alquileres, costos y operación</p>
+    </div>
+
+    <div class="filtros-fecha">
+      <label>
+        Desde
+        <input type="date" [(ngModel)]="fechaInicio" />
+      </label>
+      <label>
+        Hasta
+        <input type="date" [(ngModel)]="fechaFin" />
+      </label>
+      <button type="button" class="btn-filtrar" (click)="cargar()" [disabled]="cargando()">
+        {{ cargando() ? 'Consultando...' : 'Actualizar' }}
+      </button>
+    </div>
+  </div>
+
+  @if (errorMensaje()) {
+    <div class="alerta">{{ errorMensaje() }}</div>
+  }
+
+  @if (datos(); as d) {
+    <section class="kpi-grid">
+      <div class="kpi-card borde-azul">
+        <span class="kpi-label">Ingresos Totales</span>
+        <strong class="kpi-valor">S/ {{ d.ingresosTotales | number: '1.2-2' }}</strong>
+        <small>{{ d.cantidadVentasEmitidas }} ventas emitidas en el periodo</small>
+      </div>
+
+      <div class="kpi-card borde-celeste">
+        <span class="kpi-label">Utilidad Neta</span>
+        <strong class="kpi-valor">S/ {{ d.utilidadNeta | number: '1.2-2' }}</strong>
+        <small>Ingresos menos costos y gastos</small>
+      </div>
+
+      <div class="kpi-card borde-celeste">
+        <span class="kpi-label">Recaudación Efectiva</span>
+        <strong class="kpi-valor">S/ {{ d.recaudacionEfectiva | number: '1.2-2' }}</strong>
+        <small>Pagos abonados en caja/bancos</small>
+      </div>
+
+      <div class="kpi-card borde-amarillo">
+        <span class="kpi-label">Cuentas por Cobrar</span>
+        <strong class="kpi-valor">S/ {{ d.cuentasPorCobrar | number: '1.2-2' }}</strong>
+        <small>Saldo pendiente acumulado</small>
+      </div>
+    </section>
+
+    <section class="detalle-grid">
+      <div class="panel-blanco">
+        <h3>Desglose Financiero del Periodo</h3>
+        <div class="fila-dato">
+          <span>Ingresos por Ventas (Servicios / Productos)</span>
+          <strong>S/ {{ d.ingresosVentas | number: '1.2-2' }}</strong>
+        </div>
+        <div class="fila-dato">
+          <span>Ingresos por Alquiler de Equipos</span>
+          <strong>S/ {{ d.ingresosAlquileres | number: '1.2-2' }}</strong>
+        </div>
+        <div class="fila-dato">
+          <span>Costos Directos Operativos</span>
+          <strong>S/ {{ d.costosDirectos | number: '1.2-2' }}</strong>
+        </div>
+        <div class="fila-dato">
+          <span>Gastos Operativos Registrados</span>
+          <strong>S/ {{ d.gastosOperativos | number: '1.2-2' }}</strong>
+        </div>
+      </div>
+
+      <div class="panel-blanco">
+        <h3>Estado Operativo y Alertas</h3>
+        <div class="estado-cards">
+          <div class="mini-stat bg-celeste">
+            <span class="numero">{{ d.ordenesActivas }}</span>
+            <span>Órdenes de Servicio Activas</span>
+          </div>
+          <div class="mini-stat bg-azul">
+            <span class="numero">{{ d.alquileresActivos }}</span>
+            <span>Alquileres Vigentes</span>
+          </div>
+          <div class="mini-stat bg-amarillo">
+            <span class="numero">{{ d.productosBajoStock }}</span>
+            <span>Productos en Stock Mínimo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="detalle-grid">
+      <div class="panel-blanco">
+        <h3>Alertas de Stock Mínimo ({{ productosBajoStock().length }})</h3>
+        @for (p of productosBajoStock(); track p.idProducto) {
+          <div class="fila-dato">
+            <span><strong>{{ p.codigo }}</strong> — {{ p.nombre }}</span>
+            <span class="badge badge-alerta">Stock: {{ p.stockActual }} / Mín: {{ p.stockMinimo }}</span>
+          </div>
+        } @empty {
+          <p style="font-size: 13px; color: var(--mgi-texto-muted); margin: 0;">
+            Todos los productos tienen stock por encima del mínimo.
+          </p>
+        }
+      </div>
+
+      <div class="panel-blanco">
+        <h3>Vencimientos Próximos (Cotizaciones y Órdenes)</h3>
+        @for (cot of cotizacionesPorVencer(); track cot.idCotizacion) {
+          <div class="fila-dato">
+            <span>Cot. <strong>{{ cot.numeroCotizacion }}</strong> — {{ cot.clienteNombre }}</span>
+            <span class="badge badge-alerta">Vence: {{ cot.fechaVencimiento | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        }
+        @for (ord of ordenesProximasVencer(); track ord.idOrdenServicio) {
+          <div class="fila-dato">
+            <span>Orden <strong>{{ ord.numeroOrden }}</strong> — {{ ord.clienteNombre }}</span>
+            <span class="badge badge-activo">Fin: {{ ord.fechaProgramadaFin | date: 'dd/MM/yyyy' }}</span>
+          </div>
+        }
+        @if (cotizacionesPorVencer().length === 0 && ordenesProximasVencer().length === 0) {
+          <p style="font-size: 13px; color: var(--mgi-texto-muted); margin: 0;">
+            Sin cotizaciones ni órdenes próximas a vencer.
+          </p>
+        }
+      </div>
+    </section>
+  }
+</div>

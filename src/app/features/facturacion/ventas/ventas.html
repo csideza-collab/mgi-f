@@ -1,0 +1,232 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Registro de Ventas</h1>
+      <p>Facturación de servicios y repuestos con descuento automático de Kardex</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNueva()">+ Nueva Venta</button>
+  </div>
+
+  @if (errorMensaje() && !modalNuevaAbierto() && !modalAnularAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>N° Venta</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Total</th>
+          <th>Saldo Pendiente</th>
+          <th>Estado Pago</th>
+          <th>Estado Venta</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of ventas(); track v.idVenta) {
+          <tr>
+            <td><strong>{{ v.numeroVenta }}</strong></td>
+            <td>{{ v.fechaVenta | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ v.clienteNombre }}</td>
+            <td><strong>S/ {{ v.total | number: '1.2-2' }}</strong></td>
+            <td>S/ {{ v.saldoPendiente | number: '1.2-2' }}</td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-activo]="v.estadoPago === 'PAGADO'"
+                [class.badge-alerta]="v.estadoPago === 'PAGO_PARCIAL'"
+                [class.badge-inactivo]="v.estadoPago === 'PENDIENTE'"
+              >
+                {{ v.estadoPago }}
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class.badge-activo]="v.estadoVenta === 'EMITIDA'" [class.badge-inactivo]="v.estadoVenta === 'ANULADA'">
+                {{ v.estadoVenta }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              @if (v.estadoVenta === 'EMITIDA') {
+                <button type="button" class="btn-outline-sm" (click)="abrirAnular(v)">Anular (Revertir Stock)</button>
+              } @else {
+                <span style="font-size: 11.5px; color: var(--mgi-texto-muted);">{{ v.motivoAnulacion }}</span>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando ventas...' : 'No hay ventas registradas.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Nueva Venta -->
+  @if (modalNuevaAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box" style="max-width: 780px;">
+        <div class="modal-header">
+          <h3>Registrar Venta</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalNuevaAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarVenta()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Cliente</label>
+              <select [(ngModel)]="form.idCliente" name="idCliente" required>
+                @for (c of clientes(); track c.idCliente) {
+                  <option [ngValue]="c.idCliente">{{ c.razonSocialNombre }} ({{ c.numeroDocumento }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Orden de Servicio Vinculada (Opcional)</label>
+              <select [(ngModel)]="form.idOrdenServicio" name="idOrdenServicio">
+                <option [ngValue]="null">-- Venta directa --</option>
+                @for (ord of ordenes(); track ord.idOrdenServicio) {
+                  <option [ngValue]="ord.idOrdenServicio">{{ ord.numeroOrden }} - {{ ord.clienteNombre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="color: var(--mgi-azul); font-size: 14px;">Detalle de Servicios / Productos</strong>
+            <button type="button" class="btn-celeste-sm" (click)="agregarLinea()">+ Agregar Ítem</button>
+          </div>
+
+          <div class="tabla-card">
+            <table class="mgi-tabla">
+              <thead>
+                <tr>
+                  <th>Tipo</th>
+                  <th>Ítem</th>
+                  <th>Cantidad</th>
+                  <th>P. Unit (S/)</th>
+                  <th>Subtotal</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of items; track $index; let idx = $index) {
+                  <tr>
+                    <td>
+                      <select
+                        [(ngModel)]="item.tipoItem"
+                        [name]="'tipo_' + idx"
+                        (ngModelChange)="onCambioTipoItem(item)"
+                        style="padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      >
+                        <option value="SERVICIO">Servicio</option>
+                        <option value="PRODUCTO">Producto</option>
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        [(ngModel)]="item.idReferencia"
+                        [name]="'ref_' + idx"
+                        (ngModelChange)="onCambioReferencia(item)"
+                        style="padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde); max-width: 240px;"
+                      >
+                        @if (item.tipoItem === 'SERVICIO') {
+                          @for (s of servicios(); track s.idServicio) {
+                            <option [ngValue]="s.idServicio">{{ s.nombre }}</option>
+                          }
+                        } @else {
+                          @for (p of productos(); track p.idProducto) {
+                            <option [ngValue]="p.idProducto">{{ p.nombre }} (Disp: {{ p.stockActual }})</option>
+                          }
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="1"
+                        [(ngModel)]="item.cantidad"
+                        [name]="'cant_' + idx"
+                        style="width: 65px; padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        step="0.01"
+                        [(ngModel)]="item.precioUnitario"
+                        [name]="'precio_' + idx"
+                        style="width: 95px; padding: 6px; border-radius: 6px; border: 1px solid var(--mgi-borde);"
+                      />
+                    </td>
+                    <td><strong>S/ {{ subtotalLinea(item) | number: '1.2-2' }}</strong></td>
+                    <td>
+                      @if (items.length > 1) {
+                        <button type="button" class="btn-outline-sm" (click)="quitarLinea(idx)">X</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div style="text-align: right; font-size: 14px; color: var(--mgi-azul-oscuro);">
+            <div>Subtotal: <strong>S/ {{ subtotalGeneral() | number: '1.2-2' }}</strong></div>
+            <div>IGV (18%): <strong>S/ {{ subtotalGeneral() * 0.18 | number: '1.2-2' }}</strong></div>
+            <div style="font-size: 16px; color: var(--mgi-azul);">
+              Total Venta: <strong>S/ {{ subtotalGeneral() * 1.18 | number: '1.2-2' }}</strong>
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalNuevaAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Emitir Venta</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Anular Venta -->
+  @if (modalAnularAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Anular Venta — {{ ventaSeleccionada()?.numeroVenta }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAnularAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="confirmarAnulacion()" class="modal-body">
+          <p style="margin: 0; font-size: 13.5px;">
+            Esta acción anulará la venta y devolverá automáticamente al Kardex el stock de los productos vendidos.
+          </p>
+
+          <div class="campo-form">
+            <label>Motivo de Anulación</label>
+            <textarea rows="3" [(ngModel)]="motivoAnulacion" name="motivoAnulacion" required></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAnularAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Confirmar Anulación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

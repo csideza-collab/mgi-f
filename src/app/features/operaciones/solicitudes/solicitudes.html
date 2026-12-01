@@ -1,0 +1,117 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Solicitudes de Clientes</h1>
+      <p>Recepción y seguimiento de requerimientos comerciales y técnicos</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nueva Solicitud</button>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Tipo</th>
+          <th>Servicio Ref.</th>
+          <th>Requerimiento</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of solicitudes(); track s.idSolicitud) {
+          <tr>
+            <td><strong>{{ s.codigoSolicitud }}</strong></td>
+            <td>{{ s.fechaSolicitud | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ s.clienteNombre }}</td>
+            <td><span class="badge badge-activo">{{ s.tipoSolicitud }}</span></td>
+            <td>{{ s.servicioNombre || '-' }}</td>
+            <td>{{ s.descripcionRequerimiento }}</td>
+            <td>
+              <select
+                [ngModel]="s.estado"
+                (ngModelChange)="cambiarEstado(s, $event)"
+                style="padding: 5px 8px; border-radius: 6px; border: 1.5px solid var(--mgi-borde); font-weight: 700; font-size: 12px;"
+              >
+                <option value="PENDIENTE">PENDIENTE</option>
+                <option value="COTIZADA">COTIZADA</option>
+                <option value="ATENDIDA">ATENDIDA</option>
+                <option value="CANCELADA">CANCELADA</option>
+              </select>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando solicitudes...' : 'No hay solicitudes registradas.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Registrar Solicitud</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Cliente</label>
+              <select [(ngModel)]="form.idCliente" name="idCliente" required>
+                @for (c of clientes(); track c.idCliente) {
+                  <option [ngValue]="c.idCliente">{{ c.razonSocialNombre }} ({{ c.numeroDocumento }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Tipo de Solicitud</label>
+              <select [(ngModel)]="form.tipoSolicitud" name="tipoSolicitud" required>
+                <option value="SERVICIO_TECNICO">Servicio Técnico</option>
+                <option value="ALQUILER">Alquiler de Equipo</option>
+                <option value="PRODUCTO">Venta de Productos</option>
+                <option value="MIXTO">Mixta</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="campo-form">
+            <label>Servicio Principal (Opcional)</label>
+            <select [(ngModel)]="form.idServicioPrincipal" name="idServicioPrincipal">
+              <option [ngValue]="null">-- Ninguno --</option>
+              @for (srv of servicios(); track srv.idServicio) {
+                <option [ngValue]="srv.idServicio">{{ srv.codigo }} - {{ srv.nombre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="campo-form">
+            <label>Descripción del Requerimiento</label>
+            <textarea rows="3" [(ngModel)]="form.descripcionRequerimiento" name="descripcionRequerimiento" required></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Solicitud</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

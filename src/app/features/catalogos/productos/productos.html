@@ -1,0 +1,229 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Productos, Repuestos y Kardex</h1>
+      <p>Control de existencias, alertas de stock mínimo y movimientos de almacén</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nuevo Producto</button>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto() && !modalMovimientoAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Producto / Repuesto</th>
+          <th>Unidad</th>
+          <th>Costo Compra</th>
+          <th>Precio Venta</th>
+          <th>Stock Actual</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of productos(); track p.idProducto) {
+          <tr>
+            <td><strong>{{ p.codigo }}</strong></td>
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.unidadMedida }}</td>
+            <td>S/ {{ p.costoCompra | number: '1.2-2' }}</td>
+            <td><strong>S/ {{ p.precioVenta | number: '1.2-2' }}</strong></td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-alerta]="p.stockActual <= p.stockMinimo"
+                [class.badge-activo]="p.stockActual > p.stockMinimo"
+              >
+                {{ p.stockActual }} (Mín: {{ p.stockMinimo }})
+              </span>
+            </td>
+            <td>
+              <span class="badge" [class.badge-activo]="p.estado" [class.badge-inactivo]="!p.estado">
+                {{ p.estado ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              <button type="button" class="btn-amarillo-sm" style="padding: 5px 9px; font-size: 12px;" (click)="abrirMovimiento(p)">
+                + Stock
+              </button>
+              <button type="button" class="btn-celeste-sm" (click)="verKardex(p)">Kardex</button>
+              <button type="button" class="btn-outline-sm" (click)="abrirEditar(p)">Editar</button>
+              <button type="button" class="btn-outline-sm" (click)="alternarEstado(p)">
+                {{ p.estado ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando productos...' : 'No hay productos registrados.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Crear / Editar -->
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>{{ editandoId() ? 'Editar Producto' : 'Registrar Producto' }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Código</label>
+              <input type="text" [(ngModel)]="form.codigo" name="codigo" placeholder="PRD-001" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Nombre</label>
+              <input type="text" [(ngModel)]="form.nombre" name="nombre" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Unidad de Medida</label>
+              <input type="text" [(ngModel)]="form.unidadMedida" name="unidadMedida" placeholder="UND, KIT, LITRO" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Stock Mínimo Alerta</label>
+              <input type="number" [(ngModel)]="form.stockMinimo" name="stockMinimo" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Costo Compra Unitario (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.costoCompra" name="costoCompra" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Precio Venta Unitario (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.precioVenta" name="precioVenta" required />
+            </div>
+
+            @if (!editandoId()) {
+              <div class="campo-form">
+                <label>Stock Inicial</label>
+                <input type="number" [(ngModel)]="form.stockActual" name="stockActual" required />
+              </div>
+            }
+          </div>
+
+          <div class="campo-form">
+            <label>Descripción</label>
+            <textarea rows="2" [(ngModel)]="form.descripcion" name="descripcion"></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Producto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Movimiento Stock -->
+  @if (modalMovimientoAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Movimiento de Stock — {{ productoSeleccionado()?.nombre }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalMovimientoAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarMovimiento()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Tipo de Movimiento</label>
+              <select [(ngModel)]="movForm.tipoMovimiento" name="tipoMovimiento" required>
+                <option value="INGRESO_COMPRA">Ingreso por Compra (+)</option>
+                <option value="AJUSTE_MANUAL">Ajuste Manual (+/-)</option>
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Cantidad</label>
+              <input type="number" [(ngModel)]="movForm.cantidad" name="cantidad" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Documento de Referencia</label>
+              <input type="text" [(ngModel)]="movForm.referenciaDocumento" name="referenciaDocumento" placeholder="OC-001 / Guía" />
+            </div>
+
+            <div class="campo-form">
+              <label>Observación</label>
+              <input type="text" [(ngModel)]="movForm.observacion" name="observacion" />
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalMovimientoAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Registrar Movimiento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Historial Kardex -->
+  @if (modalKardexAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box" style="max-width: 720px;">
+        <div class="modal-header">
+          <h3>Historial Kardex — {{ productoSeleccionado()?.nombre }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalKardexAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <div class="modal-body">
+          <table class="mgi-tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Cant.</th>
+                <th>Anterior</th>
+                <th>Nuevo</th>
+                <th>Referencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of movimientos(); track m.idMovimiento) {
+                <tr>
+                  <td>{{ m.fechaMovimiento | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td><span class="badge badge-activo">{{ m.tipoMovimiento }}</span></td>
+                  <td><strong>{{ m.cantidad }}</strong></td>
+                  <td>{{ m.stockAnterior }}</td>
+                  <td><strong>{{ m.stockNuevo }}</strong></td>
+                  <td>{{ m.referenciaDocumento || m.observacion || '-' }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 16px;">Sin movimientos registrados.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>

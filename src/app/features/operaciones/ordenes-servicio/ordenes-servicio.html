@@ -1,0 +1,268 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Órdenes de Servicio Técnico</h1>
+      <p>Programación de trabajos, asignación de técnicos, bitácora de avance y conformidad</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNueva()">+ Nueva Orden</button>
+  </div>
+
+  @if (errorMensaje() && !modalNuevaAbierto() && !modalSeguimientoAbierto() && !modalConformidadAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>N° Orden</th>
+          <th>Cliente</th>
+          <th>Servicio</th>
+          <th>Técnico Asignado</th>
+          <th>Programación</th>
+          <th>Monto</th>
+          <th>Ejecución</th>
+          <th>Conformidad</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (o of ordenes(); track o.idOrdenServicio) {
+          <tr>
+            <td><strong>{{ o.numeroOrden }}</strong></td>
+            <td>{{ o.clienteNombre }}</td>
+            <td>{{ o.servicioNombre }}</td>
+            <td>{{ o.tecnicoNombre }}</td>
+            <td>{{ o.fechaProgramadaInicio | date: 'dd/MM' }} → {{ o.fechaProgramadaFin | date: 'dd/MM/yyyy' }}</td>
+            <td><strong>S/ {{ o.montoAcordado | number: '1.2-2' }}</strong></td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-activo]="o.estadoEjecucion === 'TERMINADA'"
+                [class.badge-alerta]="o.estadoEjecucion === 'EN_PROCESO' || o.estadoEjecucion === 'OBSERVADA'"
+                [class.badge-inactivo]="o.estadoEjecucion === 'PROGRAMADA' || o.estadoEjecucion === 'CANCELADA'"
+              >
+                {{ o.estadoEjecucion }}
+              </span>
+            </td>
+            <td>
+              <span
+                class="badge"
+                [class.badge-activo]="o.estadoConformidad === 'CONFORME'"
+                [class.badge-alerta]="o.estadoConformidad === 'CON_RECLAMO'"
+                [class.badge-inactivo]="o.estadoConformidad === 'PENDIENTE'"
+              >
+                {{ o.estadoConformidad }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              <button type="button" class="btn-celeste-sm" (click)="abrirSeguimiento(o)">Seguimiento</button>
+              <button type="button" class="btn-outline-sm" (click)="abrirConformidad(o)">Conformidad</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando órdenes...' : 'No hay órdenes de servicio registradas.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Nueva Orden -->
+  @if (modalNuevaAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Programar Orden de Servicio</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalNuevaAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarOrden()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Cliente</label>
+              <select [(ngModel)]="form.idCliente" name="idCliente" required>
+                @for (c of clientes(); track c.idCliente) {
+                  <option [ngValue]="c.idCliente">{{ c.razonSocialNombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Cotización Aceptada (Opcional)</label>
+              <select [(ngModel)]="form.idCotizacion" name="idCotizacion">
+                <option [ngValue]="null">-- Directa sin cotización --</option>
+                @for (cot of cotizaciones(); track cot.idCotizacion) {
+                  <option [ngValue]="cot.idCotizacion">{{ cot.numeroCotizacion }} - {{ cot.clienteNombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Servicio Técnico</label>
+              <select [(ngModel)]="form.idServicio" name="idServicio" (ngModelChange)="onCambioServicio()" required>
+                @for (s of servicios(); track s.idServicio) {
+                  <option [ngValue]="s.idServicio">{{ s.codigo }} - {{ s.nombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Técnico Responsable</label>
+              <select [(ngModel)]="form.idTecnicoAsignado" name="idTecnicoAsignado" required>
+                @for (emp of empleados(); track emp.idEmpleado) {
+                  <option [ngValue]="emp.idEmpleado">{{ emp.nombres }} {{ emp.apellidos }} ({{ emp.cargo }})</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Inicio Programado</label>
+              <input type="date" [(ngModel)]="form.fechaProgramadaInicio" name="fechaProgramadaInicio" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Fin Programado</label>
+              <input type="date" [(ngModel)]="form.fechaProgramadaFin" name="fechaProgramadaFin" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Costo Operativo Estimado (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.costoOperativoEstimado" name="costoOperativoEstimado" />
+            </div>
+
+            <div class="campo-form">
+              <label>Monto Acordado (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.montoAcordado" name="montoAcordado" required />
+            </div>
+          </div>
+
+          <div class="campo-form">
+            <label>Alcance Técnico / Instrucciones</label>
+            <textarea rows="2" [(ngModel)]="form.alcanceTecnico" name="alcanceTecnico"></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalNuevaAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Crear Orden</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Seguimiento Técnico -->
+  @if (modalSeguimientoAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box" style="max-width: 760px;">
+        <div class="modal-header">
+          <h3>Seguimiento Técnico — {{ ordenSeleccionada()?.numeroOrden }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalSeguimientoAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <div class="modal-body">
+          <form (ngSubmit)="guardarSeguimiento()" style="display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--mgi-borde); padding-bottom: 16px;">
+            <div class="form-grid-2">
+              <div class="campo-form">
+                <label>Estado de Avance</label>
+                <select [(ngModel)]="segForm.estadoRegistrado" name="estadoRegistrado" required>
+                  <option value="EN_PROCESO">En Proceso</option>
+                  <option value="OBSERVADA">Observada</option>
+                  <option value="SUBSANACION">Subsanación</option>
+                  <option value="TERMINADA">Terminada (100%)</option>
+                </select>
+              </div>
+
+              <div class="campo-form">
+                <label>Porcentaje Avance (%)</label>
+                <input type="number" min="0" max="100" [(ngModel)]="segForm.porcentajeAvance" name="porcentajeAvance" required />
+              </div>
+
+              <div class="campo-form">
+                <label>Costo Operativo Real Acumulado (S/)</label>
+                <input type="number" step="0.01" [(ngModel)]="segForm.costoOperativoReal" name="costoOperativoReal" />
+              </div>
+
+              <div class="campo-form">
+                <label>Observación del Cliente (Opcional)</label>
+                <input type="text" [(ngModel)]="segForm.observacionCliente" name="observacionCliente" />
+              </div>
+            </div>
+
+            <div class="campo-form">
+              <label>Informe Técnico de Avance</label>
+              <textarea rows="2" [(ngModel)]="segForm.informeTecnico" name="informeTecnico" required></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn-amarillo-sm">Registrar Avance</button>
+            </div>
+          </form>
+
+          <strong style="color: var(--mgi-azul); font-size: 13.5px;">Bitácora de Ejecución</strong>
+          <table class="mgi-tabla">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Avance</th>
+                <th>Informe Técnico</th>
+                <th>Responsable</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (seg of seguimientos(); track seg.idSeguimiento) {
+                <tr>
+                  <td>{{ seg.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td><span class="badge badge-activo">{{ seg.estadoRegistrado }}</span></td>
+                  <td><strong>{{ seg.porcentajeAvance }}%</strong></td>
+                  <td>{{ seg.informeTecnico }}</td>
+                  <td>{{ seg.registradoPor }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Modal Conformidad -->
+  @if (modalConformidadAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Acta de Conformidad — {{ ordenSeleccionada()?.numeroOrden }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalConformidadAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarConformidad()" class="modal-body">
+          <div class="campo-form">
+            <label>Resultado de Conformidad del Cliente</label>
+            <select [(ngModel)]="confForm.estadoConformidad" name="estadoConformidad" required>
+              <option value="CONFORME">CONFORME (Servicio aceptado)</option>
+              <option value="CON_RECLAMO">CON RECLAMO (Requiere subsanación)</option>
+            </select>
+          </div>
+
+          <div class="campo-form">
+            <label>Observaciones del Acta</label>
+            <textarea rows="3" [(ngModel)]="confForm.observacionesConformidad" name="observacionesConformidad"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalConformidadAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Conformidad</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

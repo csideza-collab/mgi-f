@@ -1,0 +1,135 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Gastos Operativos</h1>
+      <p>Registro de viáticos, transporte, calibración e insumos por orden o alquiler</p>
+    </div>
+
+    <div class="acciones-bar">
+      <input type="date" class="input-busqueda" style="min-width: 150px;" [(ngModel)]="fechaInicio" />
+      <input type="date" class="input-busqueda" style="min-width: 150px;" [(ngModel)]="fechaFin" />
+      <button type="button" class="btn-azul-sm" (click)="cargar()">Filtrar</button>
+      <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Registrar Gasto</button>
+    </div>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Categoría</th>
+          <th>Concepto</th>
+          <th>Orden / Alquiler</th>
+          <th>Responsable</th>
+          <th>Monto</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (g of gastos(); track g.idGasto) {
+          <tr>
+            <td>{{ g.fechaGasto | date: 'dd/MM/yyyy' }}</td>
+            <td><span class="badge badge-activo">{{ g.categoria }}</span></td>
+            <td>{{ g.concepto }}</td>
+            <td>{{ g.numeroOrden || g.numeroContrato || 'General' }}</td>
+            <td>{{ g.empleadoNombre || '-' }}</td>
+            <td><strong>S/ {{ g.monto | number: '1.2-2' }}</strong></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando gastos...' : 'No hay gastos registrados en este rango.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div style="padding: 12px 18px; text-align: right; background: var(--mgi-celeste-suave); font-weight: 700; color: var(--mgi-azul);">
+      Total Gastos del Periodo: S/ {{ totalPeriodo() | number: '1.2-2' }}
+    </div>
+  </div>
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Registrar Gasto Operativo</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Categoría</label>
+              <select [(ngModel)]="form.categoria" name="categoria" required>
+                <option value="VIATICOS">Viáticos</option>
+                <option value="TRANSPORTE">Transporte / Movilidad</option>
+                <option value="MATERIALES_INSUMOS">Materiales e Insumos</option>
+                <option value="CALIBRACION">Calibración</option>
+                <option value="OTROS">Otros</option>
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Fecha del Gasto</label>
+              <input type="date" [(ngModel)]="form.fechaGasto" name="fechaGasto" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Monto (S/)</label>
+              <input type="number" step="0.01" min="0.1" [(ngModel)]="form.monto" name="monto" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Empleado Responsable (Opcional)</label>
+              <select [(ngModel)]="form.idEmpleado" name="idEmpleado">
+                <option [ngValue]="null">-- Ninguno --</option>
+                @for (emp of empleados(); track emp.idEmpleado) {
+                  <option [ngValue]="emp.idEmpleado">{{ emp.nombres }} {{ emp.apellidos }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Orden de Servicio (Opcional)</label>
+              <select [(ngModel)]="form.idOrdenServicio" name="idOrdenServicio">
+                <option [ngValue]="null">-- Sin orden vinculada --</option>
+                @for (ord of ordenes(); track ord.idOrdenServicio) {
+                  <option [ngValue]="ord.idOrdenServicio">{{ ord.numeroOrden }} - {{ ord.clienteNombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Alquiler (Opcional)</label>
+              <select [(ngModel)]="form.idAlquiler" name="idAlquiler">
+                <option [ngValue]="null">-- Sin alquiler vinculado --</option>
+                @for (alq of alquileres(); track alq.idAlquiler) {
+                  <option [ngValue]="alq.idAlquiler">{{ alq.numeroContrato }} - {{ alq.clienteNombre }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="campo-form">
+            <label>Concepto / Descripción del Gasto</label>
+            <input type="text" [(ngModel)]="form.concepto" name="concepto" required />
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Gasto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,139 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Cartera de Clientes</h1>
+      <p>Registro de empresas y personas naturales con RUC/DNI</p>
+    </div>
+
+    <div class="acciones-bar">
+      <input
+        type="text"
+        class="input-busqueda"
+        [(ngModel)]="busqueda"
+        (keyup.enter)="cargar()"
+        placeholder="Buscar por razón social o nombre..."
+      />
+      <button type="button" class="btn-azul-sm" (click)="cargar()">Buscar</button>
+      <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nuevo Cliente</button>
+    </div>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Documento</th>
+          <th>Razón Social / Nombre</th>
+          <th>Contacto</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of clientes(); track c.idCliente) {
+          <tr>
+            <td><strong>{{ c.tipoDocumento }}</strong> {{ c.numeroDocumento }}</td>
+            <td>{{ c.razonSocialNombre }}</td>
+            <td>{{ c.personaContacto || '-' }}</td>
+            <td>{{ c.telefono || '-' }}</td>
+            <td>{{ c.correo || '-' }}</td>
+            <td>
+              <span class="badge" [class.badge-activo]="c.estado" [class.badge-inactivo]="!c.estado">
+                {{ c.estado ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              <button type="button" class="btn-celeste-sm" (click)="abrirEditar(c)">Editar</button>
+              <button type="button" class="btn-outline-sm" (click)="alternarEstado(c)">
+                {{ c.estado ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando clientes...' : 'No hay clientes registrados.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>{{ editandoId() ? 'Editar Cliente' : 'Registrar Nuevo Cliente' }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Tipo de Persona</label>
+              <select [(ngModel)]="form.tipoPersona" name="tipoPersona" required>
+                <option value="JURIDICA">Persona Jurídica</option>
+                <option value="NATURAL">Persona Natural</option>
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Tipo de Documento</label>
+              <select [(ngModel)]="form.tipoDocumento" name="tipoDocumento" required>
+                <option value="RUC">RUC</option>
+                <option value="DNI">DNI</option>
+                <option value="CE">Carnet de Extranjería</option>
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Número de Documento</label>
+              <input type="text" [(ngModel)]="form.numeroDocumento" name="numeroDocumento" maxlength="11" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Razón Social / Nombre Completo</label>
+              <input type="text" [(ngModel)]="form.razonSocialNombre" name="razonSocialNombre" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Persona de Contacto</label>
+              <input type="text" [(ngModel)]="form.personaContacto" name="personaContacto" />
+            </div>
+
+            <div class="campo-form">
+              <label>Teléfono</label>
+              <input type="text" [(ngModel)]="form.telefono" name="telefono" />
+            </div>
+
+            <div class="campo-form">
+              <label>Correo Electrónico</label>
+              <input type="email" [(ngModel)]="form.correo" name="correo" />
+            </div>
+
+            <div class="campo-form">
+              <label>Dirección Fiscal / Planta</label>
+              <input type="text" [(ngModel)]="form.direccion" name="direccion" />
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Cliente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

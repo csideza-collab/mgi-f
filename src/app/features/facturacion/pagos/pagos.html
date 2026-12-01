@@ -1,0 +1,299 @@
+<div class="modulo-container">
+    <div class="modulo-header">
+        <div>
+            <h1>Pagos, Cobranzas y Comprobantes</h1>
+            <p>Registro de abonos, control de saldos pendientes y emisión de Facturas / Boletas</p>
+        </div>
+    </div>
+
+    @if (exitoMensaje()) {
+    <div class="alerta-msg" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
+        {{ exitoMensaje() }}
+    </div>
+    }
+
+    @if (errorMensaje() && !modalPagoAbierto() && !modalComprobanteAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+    }
+
+    <!-- Cuentas por Cobrar de Ventas -->
+    <div class="tabla-card">
+        <div
+            style="padding: 14px 16px; border-bottom: 1px solid var(--mgi-borde); font-weight: 700; color: var(--mgi-azul);">
+            Ventas Emitidas — Estado de Cobranza
+        </div>
+        <table class="mgi-tabla">
+            <thead>
+                <tr>
+                    <th>Venta</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Saldo Pendiente</th>
+                    <th>Estado Pago</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (v of ventas(); track v.idVenta) {
+                <tr>
+                    <td><strong>{{ v.numeroVenta }}</strong></td>
+                    <td>{{ v.clienteNombre }} ({{ v.clienteDocumento }})</td>
+                    <td>S/ {{ v.total | number: '1.2-2' }}</td>
+                    <td><strong>S/ {{ v.saldoPendiente | number: '1.2-2' }}</strong></td>
+                    <td>
+                        <span class="badge" [class.badge-activo]="v.estadoPago === 'PAGADO'"
+                            [class.badge-alerta]="v.estadoPago !== 'PAGADO'">
+                            {{ v.estadoPago }}
+                        </span>
+                    </td>
+                    <td class="acciones-celda">
+                        @if (v.saldoPendiente > 0) {
+                        <button type="button" class="btn-amarillo-sm" style="padding: 5px 9px; font-size: 12px;"
+                            (click)="abrirPago('VENTA', v.idVenta, v.numeroVenta, v.saldoPendiente)">
+                            + Registrar Pago
+                        </button>
+                        }
+                        <button type="button" class="btn-celeste-sm"
+                            (click)="verPagos('VENTA', v.idVenta, v.numeroVenta)">
+                            Ver Pagos
+                        </button>
+                        <button type="button" class="btn-outline-sm"
+                            (click)="abrirComprobante('VENTA', v.idVenta, v.numeroVenta)">
+                            Emitir Comprobante
+                        </button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 16px;">No hay ventas activas.</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Cuentas por Cobrar de Alquileres -->
+    <div class="tabla-card">
+        <div
+            style="padding: 14px 16px; border-bottom: 1px solid var(--mgi-borde); font-weight: 700; color: var(--mgi-azul);">
+            Contratos de Alquiler — Estado de Cobranza
+        </div>
+        <table class="mgi-tabla">
+            <thead>
+                <tr>
+                    <th>Contrato</th>
+                    <th>Cliente</th>
+                    <th>Total (c/ Penalidad)</th>
+                    <th>Saldo Pendiente</th>
+                    <th>Estado Pago</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (a of alquileres(); track a.idAlquiler) {
+                <tr>
+                    <td><strong>{{ a.numeroContrato }}</strong></td>
+                    <td>{{ a.clienteNombre }} ({{ a.clienteDocumento }})</td>
+                    <td>S/ {{ a.montoTotalAlquiler | number: '1.2-2' }}</td>
+                    <td><strong>S/ {{ a.saldoPendiente | number: '1.2-2' }}</strong></td>
+                    <td>
+                        <span class="badge" [class.badge-activo]="a.estadoPago === 'PAGADO'"
+                            [class.badge-alerta]="a.estadoPago !== 'PAGADO'">
+                            {{ a.estadoPago }}
+                        </span>
+                    </td>
+                    <td class="acciones-celda">
+                        @if (a.saldoPendiente > 0) {
+                        <button type="button" class="btn-amarillo-sm" style="padding: 5px 9px; font-size: 12px;"
+                            (click)="abrirPago('ALQUILER', a.idAlquiler, a.numeroContrato, a.saldoPendiente)">
+                            + Registrar Pago
+                        </button>
+                        }
+                        <button type="button" class="btn-celeste-sm"
+                            (click)="verPagos('ALQUILER', a.idAlquiler, a.numeroContrato)">
+                            Ver Pagos
+                        </button>
+                        <button type="button" class="btn-outline-sm"
+                            (click)="abrirComprobante('ALQUILER', a.idAlquiler, a.numeroContrato)">
+                            Emitir Comprobante
+                        </button>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 16px;">No hay contratos de alquiler activos.
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Comprobantes Emitidos -->
+    @if (comprobantes().length > 0) {
+    <div class="tabla-card">
+        <div
+            style="padding: 14px 16px; border-bottom: 1px solid var(--mgi-borde); font-weight: 700; color: var(--mgi-azul);">
+            Comprobantes Electrónicos / Internos Emitidos
+        </div>
+        <table class="mgi-tabla">
+            <thead>
+                <tr>
+                    <th>Serie y Número</th>
+                    <th>Tipo</th>
+                    <th>Cliente</th>
+                    <th>Fecha Emisión</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (comp of comprobantes(); track comp.idComprobante) {
+                <tr>
+                    <td><strong>{{ comp.serieNumero }}</strong></td>
+                    <td><span class="badge badge-activo">{{ comp.tipoComprobante }}</span></td>
+                    <td>{{ comp.clienteNombre }} ({{ comp.clienteDocumento }})</td>
+                    <td>{{ comp.fechaEmision | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td><strong>S/ {{ comp.total | number: '1.2-2' }}</strong></td>
+                    <td>
+                        <button type="button" class="btn-celeste-sm"
+                            (click)="exportService.imprimirComprobante(comp)">Imprimir / PDF</button>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    }
+
+    <!-- Modal Registrar Pago -->
+    @if (modalPagoAbierto()) {
+    <div class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Registrar Pago — {{ origenCodigo() }}</h3>
+                <button type="button" class="btn-outline-sm" (click)="modalPagoAbierto.set(false)">Cerrar</button>
+            </div>
+
+            <form (ngSubmit)="guardarPago()" class="modal-body">
+                <div class="form-grid-2">
+                    <div class="campo-form">
+                        <label>Tipo de Pago</label>
+                        <select [(ngModel)]="pagoForm.tipoPago" name="tipoPago" required>
+                            <option value="ADELANTO">Adelanto</option>
+                            <option value="ABONO_PARCIAL">Abono Parcial</option>
+                            <option value="CANCELACION_TOTAL">Cancelación Total</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-form">
+                        <label>Medio de Pago</label>
+                        <select [(ngModel)]="pagoForm.medioPago" name="medioPago" required>
+                            <option value="TRANSFERENCIA">Transferencia Bancaria</option>
+                            <option value="EFECTIVO">Efectivo</option>
+                            <option value="DEPOSITO_BANCARIO">Depósito Bancario</option>
+                            <option value="TARJETA">Tarjeta</option>
+                            <option value="BILLETERA_DIGITAL">Billetera Digital (Yape/Plin)</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-form">
+                        <label>Monto a Pagar (Máx: S/ {{ saldoMaximo() | number: '1.2-2' }})</label>
+                        <input type="number" step="0.01" [max]="saldoMaximo()" [(ngModel)]="pagoForm.montoPagado"
+                            name="montoPagado" required />
+                    </div>
+
+                    <div class="campo-form">
+                        <label>N° Operación / Voucher</label>
+                        <input type="text" [(ngModel)]="pagoForm.numeroOperacion" name="numeroOperacion" />
+                    </div>
+                </div>
+
+                @if (errorMensaje()) {
+                <div class="alerta-msg">{{ errorMensaje() }}</div>
+                }
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-sm" (click)="modalPagoAbierto.set(false)">Cancelar</button>
+                    <button type="submit" class="btn-amarillo-sm">Registrar Abono</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+
+    <!-- Modal Historial de Pagos -->
+    @if (modalHistorialAbierto()) {
+    <div class="modal-backdrop">
+        <div class="modal-box" style="max-width: 680px;">
+            <div class="modal-header">
+                <h3>Historial de Pagos — {{ origenCodigo() }}</h3>
+                <button type="button" class="btn-outline-sm" (click)="modalHistorialAbierto.set(false)">Cerrar</button>
+            </div>
+
+            <div class="modal-body">
+                <table class="mgi-tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Medio</th>
+                            <th>N° Operación</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (p of pagosHistorial(); track p.idPago) {
+                        <tr>
+                            <td>{{ p.fechaPago | date: 'dd/MM/yyyy HH:mm' }}</td>
+                            <td><span class="badge badge-activo">{{ p.tipoPago }}</span></td>
+                            <td>{{ p.medioPago }}</td>
+                            <td>{{ p.numeroOperacion || '-' }}</td>
+                            <td><strong>S/ {{ p.montoPagado | number: '1.2-2' }}</strong></td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 16px;">No hay pagos registrados aún.
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Modal Emitir Comprobante -->
+    @if (modalComprobanteAbierto()) {
+    <div class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Emitir Comprobante — {{ origenCodigo() }}</h3>
+                <button type="button" class="btn-outline-sm"
+                    (click)="modalComprobanteAbierto.set(false)">Cerrar</button>
+            </div>
+
+            <form (ngSubmit)="generarComprobante()" class="modal-body">
+                <div class="campo-form">
+                    <label>Tipo de Comprobante (Factura requiere cliente con RUC de 11 dígitos)</label>
+                    <select [(ngModel)]="tipoComprobante" name="tipoComprobante" required>
+                        <option value="FACTURA">FACTURA ELECTRÓNICA (F001)</option>
+                        <option value="BOLETA">BOLETA DE VENTA (B001)</option>
+                        <option value="COMPROBANTE_INTERNO">COMPROBANTE INTERNO (CI01)</option>
+                    </select>
+                </div>
+
+                @if (errorMensaje()) {
+                <div class="alerta-msg">{{ errorMensaje() }}</div>
+                }
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-outline-sm"
+                        (click)="modalComprobanteAbierto.set(false)">Cancelar</button>
+                    <button type="submit" class="btn-amarillo-sm">Generar Comprobante</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    }
+</div>

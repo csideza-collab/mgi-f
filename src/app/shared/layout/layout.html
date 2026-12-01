@@ -1,0 +1,96 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-tag">MGI S.A.C.</span>
+      <h2>Sistema Integral</h2>
+    </div>
+
+    <nav class="menu">
+      <div class="menu-grupo">PRINCIPAL</div>
+      <a routerLink="/dashboard" routerLinkActive="activo" class="menu-item">
+        Dashboard Financiero
+      </a>
+
+      <div class="menu-grupo">CATÁLOGOS E INVENTARIO</div>
+      <a routerLink="/clientes" routerLinkActive="activo" class="menu-item">Clientes</a>
+      <a routerLink="/servicios" routerLinkActive="activo" class="menu-item">Servicios</a>
+      <a routerLink="/productos" routerLinkActive="activo" class="menu-item">Productos y Kardex</a>
+      <a routerLink="/equipos" routerLinkActive="activo" class="menu-item">Equipos</a>
+
+      <div class="menu-grupo">OPERACIONES</div>
+      <a routerLink="/solicitudes" routerLinkActive="activo" class="menu-item">Solicitudes</a>
+      <a routerLink="/cotizaciones" routerLinkActive="activo" class="menu-item">Cotizaciones</a>
+      <a routerLink="/ordenes-servicio" routerLinkActive="activo" class="menu-item">Órdenes de Servicio</a>
+      <a routerLink="/alquileres" routerLinkActive="activo" class="menu-item">Alquileres</a>
+
+      <div class="menu-grupo">FACTURACIÓN Y CAJA</div>
+      <a routerLink="/ventas" routerLinkActive="activo" class="menu-item">Ventas</a>
+      <a routerLink="/pagos" routerLinkActive="activo" class="menu-item">Pagos y Comprobantes</a>
+      <a routerLink="/gastos" routerLinkActive="activo" class="menu-item">Gastos Operativos</a>
+
+      @if (esAdminOGerencia()) {
+        <div class="menu-grupo">ADMINISTRACIÓN</div>
+        <a routerLink="/usuarios" routerLinkActive="activo" class="menu-item">Usuarios y Bitácora</a>
+      }
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-info">
+        <span class="estado-dot"></span>
+        <span>Panel de Control — Mantenimiento y Gestión Industrial S.A.C.</span>
+      </div>
+
+      <div class="usuario-box">
+        <div class="usuario-datos">
+          <strong>{{ authService.usuarioActual()?.nombreCompleto }}</strong>
+          <small>{{ authService.usuarioActual()?.rol }}</small>
+        </div>
+        <button type="button" class="btn-celeste-sm" (click)="abrirCambioClave()">Cambiar clave</button>
+        <button type="button" class="btn-salir" (click)="cerrarSesion()">Salir</button>
+      </div>
+    </header>
+
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  </div>
+  @if (modalClaveAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box" style="max-width: 440px;">
+        <div class="modal-header">
+          <h3>Actualizar Contraseña</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalClaveAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarNuevaClave()" class="modal-body">
+          <div class="campo-form">
+            <label>Contraseña Actual</label>
+            <input type="password" [(ngModel)]="passwordActual" name="passwordActual" required />
+          </div>
+
+          <div class="campo-form">
+            <label>Nueva Contraseña</label>
+            <input type="password" [(ngModel)]="passwordNueva" name="passwordNueva" required />
+          </div>
+
+          @if (mensajeClave()) {
+            <div class="alerta-msg" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
+              {{ mensajeClave() }}
+            </div>
+          }
+
+          @if (errorClave()) {
+            <div class="alerta-msg">{{ errorClave() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalClaveAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Contraseña</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

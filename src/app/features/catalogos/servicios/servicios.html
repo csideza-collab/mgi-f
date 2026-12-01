@@ -1,0 +1,106 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Catálogo de Servicios Técnicos</h1>
+      <p>Mantenimiento industrial, calibración y servicios especializados</p>
+    </div>
+    <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nuevo Servicio</button>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  <div class="tabla-card">
+    <table class="mgi-tabla">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre del Servicio</th>
+          <th>Descripción</th>
+          <th>Costo Base</th>
+          <th>Tarifa Comercial</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of servicios(); track s.idServicio) {
+          <tr>
+            <td><strong>{{ s.codigo }}</strong></td>
+            <td>{{ s.nombre }}</td>
+            <td>{{ s.descripcion || '-' }}</td>
+            <td>S/ {{ s.costoBase | number: '1.2-2' }}</td>
+            <td><strong>S/ {{ s.tarifaComercial | number: '1.2-2' }}</strong></td>
+            <td>
+              <span class="badge" [class.badge-activo]="s.estado" [class.badge-inactivo]="!s.estado">
+                {{ s.estado ? 'ACTIVO' : 'INACTIVO' }}
+              </span>
+            </td>
+            <td class="acciones-celda">
+              <button type="button" class="btn-celeste-sm" (click)="abrirEditar(s)">Editar</button>
+              <button type="button" class="btn-outline-sm" (click)="alternarEstado(s)">
+                {{ s.estado ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 20px;">
+              {{ cargando() ? 'Cargando servicios...' : 'No hay servicios registrados.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>{{ editandoId() ? 'Editar Servicio' : 'Nuevo Servicio Técnico' }}</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardar()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Código</label>
+              <input type="text" [(ngModel)]="form.codigo" name="codigo" placeholder="SRV-001" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Nombre del Servicio</label>
+              <input type="text" [(ngModel)]="form.nombre" name="nombre" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Costo Base Operativo (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.costoBase" name="costoBase" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Tarifa Comercial (S/)</label>
+              <input type="number" step="0.01" [(ngModel)]="form.tarifaComercial" name="tarifaComercial" required />
+            </div>
+          </div>
+
+          <div class="campo-form">
+            <label>Descripción / Alcance</label>
+            <textarea rows="3" [(ngModel)]="form.descripcion" name="descripcion"></textarea>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Guardar Servicio</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

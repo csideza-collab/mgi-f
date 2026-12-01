@@ -1,0 +1,183 @@
+<div class="modulo-container">
+  <div class="modulo-header">
+    <div>
+      <h1>Administración de Usuarios y Auditoría</h1>
+      <p>Gestión de empleados con acceso al sistema, roles y bitácora de seguridad</p>
+    </div>
+
+    <div class="acciones-bar">
+      <button
+        type="button"
+        [class]="pestana() === 'USUARIOS' ? 'btn-azul-sm' : 'btn-outline-sm'"
+        (click)="pestana.set('USUARIOS')"
+      >
+        Usuarios del Sistema
+      </button>
+      <button
+        type="button"
+        [class]="pestana() === 'BITACORA' ? 'btn-azul-sm' : 'btn-outline-sm'"
+        (click)="pestana.set('BITACORA'); cargarBitacora()"
+      >
+        Bitácora de Auditoría
+      </button>
+      @if (pestana() === 'USUARIOS') {
+        <button type="button" class="btn-amarillo-sm" (click)="abrirNuevo()">+ Nuevo Usuario</button>
+      }
+    </div>
+  </div>
+
+  @if (errorMensaje() && !modalAbierto()) {
+    <div class="alerta-msg">{{ errorMensaje() }}</div>
+  }
+
+  @if (pestana() === 'USUARIOS') {
+    <div class="tabla-card">
+      <table class="mgi-tabla">
+        <thead>
+          <tr>
+            <th>Empleado / Usuario</th>
+            <th>DNI</th>
+            <th>Cargo</th>
+            <th>Correo Corporativo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u.idUsuario) {
+            <tr>
+              <td>
+                <strong>
+                  {{ $any(u).empleado?.nombres || $any(u).nombres || '' }}
+                  {{ $any(u).empleado?.apellidos || $any(u).apellidos || '' }}
+                </strong>
+              </td>
+              <td>{{ $any(u).empleado?.dni || $any(u).dni || '-' }}</td>
+              <td>{{ $any(u).empleado?.cargo || $any(u).cargo || '-' }}</td>
+              <td>{{ u.correo }}</td>
+              <td>
+                <span class="badge badge-azul">
+                  {{ $any(u).rol?.nombre || $any(u).nombreRol || '-' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [class.badge-activo]="u.estado" [class.badge-inactivo]="!u.estado">
+                  {{ u.estado ? 'ACTIVO' : 'INACTIVO' }}
+                </span>
+              </td>
+              <td>
+                <button type="button" class="btn-outline-sm" (click)="alternarEstado(u)">
+                  {{ u.estado ? 'Desactivar' : 'Activar' }}
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 20px;">No hay usuarios registrados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (pestana() === 'BITACORA') {
+    <div class="tabla-card">
+      <table class="mgi-tabla">
+        <thead>
+          <tr>
+            <th>Fecha y Hora</th>
+            <th>Acción</th>
+            <th>Módulo / Tabla</th>
+            <th>Detalle</th>
+            <th>Usuario</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of bitacora(); track b.idBitacora) {
+            <tr>
+              <td>{{ (b.fechaHora || b.fechaRegistro) | date: 'dd/MM/yyyy HH:mm:ss' }}</td>
+              <td><span class="badge badge-alerta">{{ b.accion }}</span></td>
+              <td><strong>{{ b.tablaAfectada }}</strong></td>
+              <td>{{ b.detalle || '-' }}</td>
+              <td>{{ b.usuarioNombre || '-' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 20px;">Sin registros en bitácora.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (modalAbierto()) {
+    <div class="modal-backdrop">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3>Crear Empleado y Usuario de Acceso</h3>
+          <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cerrar</button>
+        </div>
+
+        <form (ngSubmit)="guardarUsuario()" class="modal-body">
+          <div class="form-grid-2">
+            <div class="campo-form">
+              <label>Nombres</label>
+              <input type="text" [(ngModel)]="form.nombres" name="nombres" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Apellidos</label>
+              <input type="text" [(ngModel)]="form.apellidos" name="apellidos" required />
+            </div>
+
+            <div class="campo-form">
+              <label>DNI (8 dígitos)</label>
+              <input type="text" maxlength="8" [(ngModel)]="form.dni" name="dni" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Cargo</label>
+              <input type="text" [(ngModel)]="form.cargo" name="cargo" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Correo Corporativo</label>
+              <input type="email" [(ngModel)]="form.correo" name="correo" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Contraseña Inicial</label>
+              <input type="password" [(ngModel)]="form.password" name="password" required />
+            </div>
+
+            <div class="campo-form">
+              <label>Rol en el Sistema</label>
+              <select [(ngModel)]="form.idRol" name="idRol" required>
+                @for (r of roles(); track r.idRol) {
+                  <option [ngValue]="r.idRol">{{ r.nombreRol || r.nombre }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="campo-form">
+              <label>Teléfono</label>
+              <input type="text" [(ngModel)]="form.telefono" name="telefono" />
+            </div>
+          </div>
+
+          @if (errorMensaje()) {
+            <div class="alerta-msg">{{ errorMensaje() }}</div>
+          }
+
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-sm" (click)="modalAbierto.set(false)">Cancelar</button>
+            <button type="submit" class="btn-amarillo-sm">Crear Usuario</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>
