@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Injectable, inject } from "@angular/core";
+import { HttpClient, HttpParams } from "@angular/common/http";
+import { Observable } from "rxjs";
 
 export interface DashboardData {
   fechaInicio: string;
@@ -21,8 +21,8 @@ export interface DashboardData {
 
 export interface Cliente {
   idCliente?: number;
-  tipoPersona: 'NATURAL' | 'JURIDICA';
-  tipoDocumento: 'DNI' | 'RUC' | 'CE';
+  tipoPersona: "NATURAL" | "JURIDICA";
+  tipoDocumento: "DNI" | "RUC" | "CE";
   numeroDocumento: string;
   razonSocialNombre: string;
   direccion?: string;
@@ -57,7 +57,11 @@ export interface Producto {
 
 export interface MovimientoInventario {
   idMovimiento: number;
-  tipoMovimiento: 'INGRESO_COMPRA' | 'SALIDA_VENTA' | 'AJUSTE_MANUAL' | 'REVERSION_ANULACION';
+  tipoMovimiento:
+    | "INGRESO_COMPRA"
+    | "SALIDA_VENTA"
+    | "AJUSTE_MANUAL"
+    | "REVERSION_ANULACION";
   cantidad: number;
   stockAnterior: number;
   stockNuevo: number;
@@ -74,27 +78,29 @@ export interface Equipo {
   numeroSerie?: string;
   costoOperativoBase: number;
   tarifaAlquilerDia: number;
-  estadoOperativo: 'DISPONIBLE' | 'ALQUILADO' | 'MANTENIMIENTO' | 'DANADO';
+  estadoOperativo: "DISPONIBLE" | "ALQUILADO" | "MANTENIMIENTO" | "DANADO";
   estado?: boolean;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: "root" })
 export class ApiService {
   private http = inject(HttpClient);
-  readonly baseUrl = 'https://mgi-b.onrender.com/api';
+  readonly baseUrl = "https://mgi-b.onrender.com/api";
 
   // Dashboard
   obtenerDashboard(inicio?: string, fin?: string): Observable<DashboardData> {
     let params = new HttpParams();
-    if (inicio) params = params.set('inicio', inicio);
-    if (fin) params = params.set('fin', fin);
-    return this.http.get<DashboardData>(`${this.baseUrl}/reportes/dashboard`, { params });
+    if (inicio) params = params.set("inicio", inicio);
+    if (fin) params = params.set("fin", fin);
+    return this.http.get<DashboardData>(`${this.baseUrl}/reportes/dashboard`, {
+      params,
+    });
   }
 
   // Clientes
   listarClientes(buscar?: string): Observable<Cliente[]> {
     let params = new HttpParams();
-    if (buscar && buscar.trim()) params = params.set('buscar', buscar.trim());
+    if (buscar && buscar.trim()) params = params.set("buscar", buscar.trim());
     return this.http.get<Cliente[]>(`${this.baseUrl}/clientes`, { params });
   }
 
@@ -107,16 +113,21 @@ export class ApiService {
   }
 
   cambiarEstadoCliente(id: number, estado: boolean): Observable<Cliente> {
-    return this.http.put<Cliente>(`${this.baseUrl}/clientes/${id}/estado`, { estado });
+    return this.http.put<Cliente>(`${this.baseUrl}/clientes/${id}/estado`, {
+      estado,
+    });
   }
 
   enviarCodigoRegistroCliente(data: any) {
-    return this.http.post<any>(`${this.baseUrl}/auth/enviar-codigo-registro`, data);
+    return this.http.post<any>(
+      `${this.baseUrl}/auth/enviar-codigo-registro`,
+      data,
+    );
   }
 
   // Servicios
   listarServicios(soloActivos = false): Observable<Servicio[]> {
-    const params = new HttpParams().set('soloActivos', soloActivos);
+    const params = new HttpParams().set("soloActivos", soloActivos);
     return this.http.get<Servicio[]>(`${this.baseUrl}/servicios`, { params });
   }
 
@@ -129,12 +140,14 @@ export class ApiService {
   }
 
   cambiarEstadoServicio(id: number, estado: boolean): Observable<Servicio> {
-    return this.http.put<Servicio>(`${this.baseUrl}/servicios/${id}/estado`, { estado });
+    return this.http.put<Servicio>(`${this.baseUrl}/servicios/${id}/estado`, {
+      estado,
+    });
   }
 
   // Productos y Kardex
   listarProductos(soloActivos = false): Observable<Producto[]> {
-    const params = new HttpParams().set('soloActivos', soloActivos);
+    const params = new HttpParams().set("soloActivos", soloActivos);
     return this.http.get<Producto[]>(`${this.baseUrl}/productos`, { params });
   }
 
@@ -147,28 +160,35 @@ export class ApiService {
   }
 
   cambiarEstadoProducto(id: number, estado: boolean): Observable<Producto> {
-    return this.http.put<Producto>(`${this.baseUrl}/productos/${id}/estado`, { estado });
+    return this.http.put<Producto>(`${this.baseUrl}/productos/${id}/estado`, {
+      estado,
+    });
   }
 
   registrarMovimientoProducto(
     id: number,
     payload: {
-      tipoMovimiento: 'INGRESO_COMPRA' | 'AJUSTE_MANUAL';
+      tipoMovimiento: "INGRESO_COMPRA" | "AJUSTE_MANUAL";
       cantidad: number;
       referenciaDocumento?: string;
       observacion?: string;
-    }
+    },
   ): Observable<MovimientoInventario> {
-    return this.http.post<MovimientoInventario>(`${this.baseUrl}/productos/${id}/movimiento`, payload);
+    return this.http.post<MovimientoInventario>(
+      `${this.baseUrl}/productos/${id}/movimiento`,
+      payload,
+    );
   }
 
   historialMovimientosProducto(id: number): Observable<MovimientoInventario[]> {
-    return this.http.get<MovimientoInventario[]>(`${this.baseUrl}/productos/${id}/movimientos`);
+    return this.http.get<MovimientoInventario[]>(
+      `${this.baseUrl}/productos/${id}/movimientos`,
+    );
   }
 
   // Equipos
   listarEquipos(soloDisponibles = false): Observable<Equipo[]> {
-    const params = new HttpParams().set('soloDisponibles', soloDisponibles);
+    const params = new HttpParams().set("soloDisponibles", soloDisponibles);
     return this.http.get<Equipo[]>(`${this.baseUrl}/equipos`, { params });
   }
 
@@ -180,12 +200,20 @@ export class ApiService {
     return this.http.put<Equipo>(`${this.baseUrl}/equipos/${id}`, data);
   }
 
-  cambiarEstadoOperativoEquipo(id: number, estadoOperativo: Equipo['estadoOperativo']): Observable<Equipo> {
-    return this.http.put<Equipo>(`${this.baseUrl}/equipos/${id}/estado-operativo`, { estadoOperativo });
+  cambiarEstadoOperativoEquipo(
+    id: number,
+    estadoOperativo: Equipo["estadoOperativo"],
+  ): Observable<Equipo> {
+    return this.http.put<Equipo>(
+      `${this.baseUrl}/equipos/${id}/estado-operativo`,
+      { estadoOperativo },
+    );
   }
 
   cambiarEstadoEquipo(id: number, estado: boolean): Observable<Equipo> {
-    return this.http.put<Equipo>(`${this.baseUrl}/equipos/${id}/estado`, { estado });
+    return this.http.put<Equipo>(`${this.baseUrl}/equipos/${id}/estado`, {
+      estado,
+    });
   }
 
   // Empleados
@@ -201,14 +229,20 @@ export class ApiService {
   crearSolicitud(payload: {
     idCliente: number;
     idServicioPrincipal?: number | null;
-    tipoSolicitud: Solicitud['tipoSolicitud'];
+    tipoSolicitud: Solicitud["tipoSolicitud"];
     descripcionRequerimiento: string;
   }): Observable<Solicitud> {
     return this.http.post<Solicitud>(`${this.baseUrl}/solicitudes`, payload);
   }
 
-  cambiarEstadoSolicitud(id: number, estado: Solicitud['estado']): Observable<Solicitud> {
-    return this.http.put<Solicitud>(`${this.baseUrl}/solicitudes/${id}/estado`, { estado });
+  cambiarEstadoSolicitud(
+    id: number,
+    estado: Solicitud["estado"],
+  ): Observable<Solicitud> {
+    return this.http.put<Solicitud>(
+      `${this.baseUrl}/solicitudes/${id}/estado`,
+      { estado },
+    );
   }
 
   // Cotizaciones
@@ -227,11 +261,20 @@ export class ApiService {
   }
 
   marcarCotizacionEnviada(id: number): Observable<Cotizacion> {
-    return this.http.put<Cotizacion>(`${this.baseUrl}/cotizaciones/${id}/enviar`, {});
+    return this.http.put<Cotizacion>(
+      `${this.baseUrl}/cotizaciones/${id}/enviar`,
+      {},
+    );
   }
 
-  cambiarEstadoCotizacion(id: number, estado: Cotizacion['estado']): Observable<Cotizacion> {
-    return this.http.put<Cotizacion>(`${this.baseUrl}/cotizaciones/${id}/estado`, { estado });
+  cambiarEstadoCotizacion(
+    id: number,
+    estado: Cotizacion["estado"],
+  ): Observable<Cotizacion> {
+    return this.http.put<Cotizacion>(
+      `${this.baseUrl}/cotizaciones/${id}/estado`,
+      { estado },
+    );
   }
 
   // Órdenes de Servicio
@@ -250,35 +293,46 @@ export class ApiService {
     costoOperativoEstimado?: number | null;
     montoAcordado?: number | null;
   }): Observable<OrdenServicio> {
-    return this.http.post<OrdenServicio>(`${this.baseUrl}/ordenes-servicio`, payload);
+    return this.http.post<OrdenServicio>(
+      `${this.baseUrl}/ordenes-servicio`,
+      payload,
+    );
   }
 
   listarSeguimientosOrden(idOrden: number): Observable<SeguimientoOrden[]> {
-    return this.http.get<SeguimientoOrden[]>(`${this.baseUrl}/ordenes-servicio/${idOrden}/seguimientos`);
+    return this.http.get<SeguimientoOrden[]>(
+      `${this.baseUrl}/ordenes-servicio/${idOrden}/seguimientos`,
+    );
   }
 
   registrarSeguimientoOrden(
     idOrden: number,
     payload: {
-      estadoRegistrado: SeguimientoOrden['estadoRegistrado'];
+      estadoRegistrado: SeguimientoOrden["estadoRegistrado"];
       porcentajeAvance: number;
       informeTecnico: string;
       observacionCliente?: string;
       esSubsanacion?: boolean;
       costoOperativoReal?: number | null;
-    }
+    },
   ): Observable<SeguimientoOrden> {
-    return this.http.post<SeguimientoOrden>(`${this.baseUrl}/ordenes-servicio/${idOrden}/seguimiento`, payload);
+    return this.http.post<SeguimientoOrden>(
+      `${this.baseUrl}/ordenes-servicio/${idOrden}/seguimiento`,
+      payload,
+    );
   }
 
   registrarConformidadOrden(
     idOrden: number,
     payload: {
-      estadoConformidad: 'CONFORME' | 'CON_RECLAMO';
+      estadoConformidad: "CONFORME" | "CON_RECLAMO";
       observacionesConformidad: string;
-    }
+    },
   ): Observable<OrdenServicio> {
-    return this.http.put<OrdenServicio>(`${this.baseUrl}/ordenes-servicio/${idOrden}/conformidad`, payload);
+    return this.http.put<OrdenServicio>(
+      `${this.baseUrl}/ordenes-servicio/${idOrden}/conformidad`,
+      payload,
+    );
   }
 
   // Alquileres
@@ -303,13 +357,16 @@ export class ApiService {
   registrarDevolucionAlquiler(
     idAlquiler: number,
     payload: {
-      estadoDevolucion: 'SIN_DANOS' | 'CON_DANOS';
+      estadoDevolucion: "SIN_DANOS" | "CON_DANOS";
       penalidadDanos: number;
       costoOperativo?: number | null;
       observacionesInspeccion: string;
-    }
+    },
   ): Observable<Alquiler> {
-    return this.http.put<Alquiler>(`${this.baseUrl}/alquileres/${idAlquiler}/devolucion`, payload);
+    return this.http.put<Alquiler>(
+      `${this.baseUrl}/alquileres/${idAlquiler}/devolucion`,
+      payload,
+    );
   }
 
   // Ventas
@@ -326,15 +383,17 @@ export class ApiService {
   }
 
   anularVenta(idVenta: number, motivoAnulacion: string): Observable<Venta> {
-    return this.http.put<Venta>(`${this.baseUrl}/ventas/${idVenta}/anular`, { motivoAnulacion });
+    return this.http.put<Venta>(`${this.baseUrl}/ventas/${idVenta}/anular`, {
+      motivoAnulacion,
+    });
   }
 
   // Pagos y Comprobantes
   registrarPago(payload: {
     idVenta?: number | null;
     idAlquiler?: number | null;
-    tipoPago: Pago['tipoPago'];
-    medioPago: Pago['medioPago'];
+    tipoPago: Pago["tipoPago"];
+    medioPago: Pago["medioPago"];
     numeroOperacion?: string;
     montoPagado: number;
   }): Observable<Pago> {
@@ -346,13 +405,15 @@ export class ApiService {
   }
 
   listarPagosPorAlquiler(idAlquiler: number): Observable<Pago[]> {
-    return this.http.get<Pago[]>(`${this.baseUrl}/pagos/alquiler/${idAlquiler}`);
+    return this.http.get<Pago[]>(
+      `${this.baseUrl}/pagos/alquiler/${idAlquiler}`,
+    );
   }
 
   emitirComprobante(payload: {
     idVenta?: number | null;
     idAlquiler?: number | null;
-    tipoComprobante: Comprobante['tipoComprobante'];
+    tipoComprobante: Comprobante["tipoComprobante"];
   }): Observable<Comprobante> {
     return this.http.post<Comprobante>(`${this.baseUrl}/comprobantes`, payload);
   }
@@ -364,14 +425,16 @@ export class ApiService {
   // Gastos Operativos
   listarGastos(inicio?: string, fin?: string): Observable<GastoOperativo[]> {
     let params = new HttpParams();
-    if (inicio) params = params.set('inicio', inicio);
-    if (fin) params = params.set('fin', fin);
-    return this.http.get<GastoOperativo[]>(`${this.baseUrl}/gastos`, { params });
+    if (inicio) params = params.set("inicio", inicio);
+    if (fin) params = params.set("fin", fin);
+    return this.http.get<GastoOperativo[]>(`${this.baseUrl}/gastos`, {
+      params,
+    });
   }
 
   crearGasto(payload: {
     concepto: string;
-    categoria: GastoOperativo['categoria'];
+    categoria: GastoOperativo["categoria"];
     monto: number;
     fechaGasto: string;
     idOrdenServicio?: number | null;
@@ -404,8 +467,14 @@ export class ApiService {
     return this.http.post<UsuarioSistema>(`${this.baseUrl}/usuarios`, payload);
   }
 
-  cambiarEstadoUsuario(idUsuario: number, estado: boolean): Observable<UsuarioSistema> {
-    return this.http.put<UsuarioSistema>(`${this.baseUrl}/usuarios/${idUsuario}/estado`, { estado });
+  cambiarEstadoUsuario(
+    idUsuario: number,
+    estado: boolean,
+  ): Observable<UsuarioSistema> {
+    return this.http.put<UsuarioSistema>(
+      `${this.baseUrl}/usuarios/${idUsuario}/estado`,
+      { estado },
+    );
   }
 
   listarBitacora(): Observable<BitacoraRegistro[]> {
@@ -413,25 +482,39 @@ export class ApiService {
   }
 
   // Seguridad: Cambio y recuperación de contraseña
-  cambiarPassword(passwordActual: string, passwordNueva: string): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(`${this.baseUrl}/auth/cambiar-password`, {
-      passwordActual,
-      passwordNueva,
-    });
-  }
-
-  recuperarPassword(correo: string): Observable<{ mensaje: string; tokenRecuperacion?: string }> {
-    return this.http.post<{ mensaje: string; tokenRecuperacion?: string }>(
-      `${this.baseUrl}/auth/recuperar-password`,
-      { correo }
+  cambiarPassword(
+    passwordActual: string,
+    passwordNueva: string,
+  ): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(
+      `${this.baseUrl}/auth/cambiar-password`,
+      {
+        passwordActual,
+        passwordNueva,
+      },
     );
   }
 
-  restablecerPassword(token: string, nuevaPassword: string): Observable<{ mensaje: string }> {
-    return this.http.post<{ mensaje: string }>(`${this.baseUrl}/auth/restablecer-password`, {
-      token,
-      nuevaPassword,
-    });
+  recuperarPassword(
+    correo: string,
+  ): Observable<{ mensaje: string; tokenRecuperacion?: string }> {
+    return this.http.post<{ mensaje: string; tokenRecuperacion?: string }>(
+      `${this.baseUrl}/auth/recuperar-password`,
+      { correo },
+    );
+  }
+
+  restablecerPassword(
+    token: string,
+    nuevaPassword: string,
+  ): Observable<{ mensaje: string }> {
+    return this.http.post<{ mensaje: string }>(
+      `${this.baseUrl}/auth/restablecer-password`,
+      {
+        token,
+        nuevaPassword,
+      },
+    );
   }
 
   // Alertas Gerenciales y Operativas
@@ -440,11 +523,15 @@ export class ApiService {
   }
 
   listarCotizacionesPorVencer(): Observable<Cotizacion[]> {
-    return this.http.get<Cotizacion[]>(`${this.baseUrl}/cotizaciones/por-vencer`);
+    return this.http.get<Cotizacion[]>(
+      `${this.baseUrl}/cotizaciones/por-vencer`,
+    );
   }
 
   listarOrdenesProximasVencer(): Observable<OrdenServicio[]> {
-    return this.http.get<OrdenServicio[]>(`${this.baseUrl}/ordenes-servicio/proximas-vencer`);
+    return this.http.get<OrdenServicio[]>(
+      `${this.baseUrl}/ordenes-servicio/proximas-vencer`,
+    );
   }
 
   // --- PORTAL CLIENTE ---
@@ -464,7 +551,10 @@ export class ApiService {
     return this.http.get<any[]>(`${this.baseUrl}/solicitudes/mis-solicitudes`);
   }
 
-  registrarSolicitudCliente(data: { idServicioPrincipal: number | null; descripcionRequerimiento: string }) {
+  registrarSolicitudCliente(data: {
+    idServicioPrincipal: number | null;
+    descripcionRequerimiento: string;
+  }) {
     return this.http.post<any>(`${this.baseUrl}/solicitudes/cliente`, data);
   }
 
@@ -472,8 +562,17 @@ export class ApiService {
     return this.http.get<any[]>(`${this.baseUrl}/ordenes-servicio/mis-ordenes`);
   }
 
-  confirmarConformidadOrden(idOrden: number, payload: { estadoConformidad: 'CONFORME' | 'CON_RECLAMO'; observacionesConformidad: string }) {
-    return this.http.put<any>(`${this.baseUrl}/ordenes-servicio/${idOrden}/conformidad`, payload);
+  confirmarConformidadOrden(
+    idOrden: number,
+    payload: {
+      estadoConformidad: "CONFORME" | "CON_RECLAMO";
+      observacionesConformidad: string;
+    },
+  ) {
+    return this.http.put<any>(
+      `${this.baseUrl}/ordenes-servicio/${idOrden}/conformidad`,
+      payload,
+    );
   }
 }
 
@@ -496,16 +595,20 @@ export interface Solicitud {
   clienteDocumento: string;
   idServicioPrincipal?: number;
   servicioNombre?: string;
-  tipoSolicitud: 'SERVICIO_TECNICO' | 'ALQUILER_EQUIPO' | 'VENTA_PRODUCTO' | 'MIXTA';
+  tipoSolicitud:
+    | "SERVICIO_TECNICO"
+    | "ALQUILER_EQUIPO"
+    | "VENTA_PRODUCTO"
+    | "MIXTA";
   descripcionRequerimiento: string;
   fechaSolicitud: string;
-  estado: 'PENDIENTE' | 'COTIZADA' | 'ATENDIDA' | 'CANCELADA';
+  estado: "PENDIENTE" | "COTIZADA" | "ATENDIDA" | "CANCELADA";
   registradoPor: string;
 }
 
 export interface DetalleCotizacionItem {
   idDetalleCotizacion?: number;
-  tipoItem: 'SERVICIO' | 'PRODUCTO' | 'ALQUILER';
+  tipoItem: "SERVICIO" | "PRODUCTO" | "ALQUILER";
   idReferencia?: number;
   idServicio?: number;
   idProducto?: number;
@@ -535,7 +638,7 @@ export interface Cotizacion {
   condicionesComerciales?: string;
   enviadaCorreo: boolean;
   fechaEnvioCorreo?: string;
-  estado: 'BORRADOR' | 'ENVIADA' | 'ACEPTADA' | 'RECHAZADA' | 'VENCIDA';
+  estado: "BORRADOR" | "ENVIADA" | "ACEPTADA" | "RECHAZADA" | "VENCIDA";
   detalles: DetalleCotizacionItem[];
 }
 
@@ -559,8 +662,13 @@ export interface OrdenServicio {
   costoOperativoEstimado: number;
   costoOperativoReal: number;
   montoAcordado: number;
-  estadoEjecucion: 'PROGRAMADA' | 'EN_PROCESO' | 'OBSERVADA' | 'TERMINADA' | 'CANCELADA';
-  estadoConformidad: 'PENDIENTE' | 'CONFORME' | 'CON_RECLAMO';
+  estadoEjecucion:
+    | "PROGRAMADA"
+    | "EN_PROCESO"
+    | "OBSERVADA"
+    | "TERMINADA"
+    | "CANCELADA";
+  estadoConformidad: "PENDIENTE" | "CONFORME" | "CON_RECLAMO";
   observacionesConformidad?: string;
   fechaConformidad?: string;
 }
@@ -568,7 +676,12 @@ export interface OrdenServicio {
 export interface SeguimientoOrden {
   idSeguimiento: number;
   idOrdenServicio: number;
-  estadoRegistrado: 'PROGRAMADA' | 'EN_PROCESO' | 'OBSERVADA' | 'SUBSANACION' | 'TERMINADA';
+  estadoRegistrado:
+    | "PROGRAMADA"
+    | "EN_PROCESO"
+    | "OBSERVADA"
+    | "SUBSANACION"
+    | "TERMINADA";
   porcentajeAvance: number;
   informeTecnico: string;
   observacionCliente?: string;
@@ -600,9 +713,9 @@ export interface Alquiler {
   penalidadDanos: number;
   montoTotalAlquiler: number;
   saldoPendiente: number;
-  estadoPago: 'PENDIENTE' | 'PAGO_PARCIAL' | 'PAGADO';
-  estadoAlquiler: 'ACTIVO' | 'FINALIZADO' | 'LIQUIDADO' | 'ANULADO';
-  estadoDevolucion: 'PENDIENTE' | 'SIN_DANOS' | 'CON_DANOS';
+  estadoPago: "PENDIENTE" | "PAGO_PARCIAL" | "PAGADO";
+  estadoAlquiler: "ACTIVO" | "FINALIZADO" | "LIQUIDADO" | "ANULADO";
+  estadoDevolucion: "PENDIENTE" | "SIN_DANOS" | "CON_DANOS";
   observacionesInspeccion?: string;
 }
 
@@ -610,7 +723,7 @@ export interface Alquiler {
 
 export interface DetalleVentaItem {
   idDetalleVenta?: number;
-  tipoItem: 'SERVICIO' | 'PRODUCTO';
+  tipoItem: "SERVICIO" | "PRODUCTO";
   idReferencia?: number;
   idServicio?: number;
   idProducto?: number;
@@ -633,8 +746,8 @@ export interface Venta {
   igv: number;
   total: number;
   saldoPendiente: number;
-  estadoPago: 'PENDIENTE' | 'PAGO_PARCIAL' | 'PAGADO';
-  estadoVenta: 'EMITIDA' | 'ANULADA';
+  estadoPago: "PENDIENTE" | "PAGO_PARCIAL" | "PAGADO";
+  estadoVenta: "EMITIDA" | "ANULADA";
   motivoAnulacion?: string;
   detalles?: DetalleVentaItem[];
 }
@@ -645,8 +758,13 @@ export interface Pago {
   numeroVenta?: string;
   idAlquiler?: number;
   numeroContrato?: string;
-  tipoPago: 'ADELANTO' | 'ABONO_PARCIAL' | 'CANCELACION_TOTAL';
-  medioPago: 'EFECTIVO' | 'TRANSFERENCIA' | 'DEPOSITO_BANCARIO' | 'TARJETA' | 'BILLETERA_DIGITAL';
+  tipoPago: "ADELANTO" | "ABONO_PARCIAL" | "CANCELACION_TOTAL";
+  medioPago:
+    | "EFECTIVO"
+    | "TRANSFERENCIA"
+    | "DEPOSITO_BANCARIO"
+    | "TARJETA"
+    | "BILLETERA_DIGITAL";
   numeroOperacion?: string;
   montoPagado: number;
   fechaPago: string;
@@ -659,7 +777,7 @@ export interface Comprobante {
   numeroVenta?: string;
   idAlquiler?: number;
   numeroContrato?: string;
-  tipoComprobante: 'FACTURA' | 'BOLETA' | 'COMPROBANTE_INTERNO';
+  tipoComprobante: "FACTURA" | "BOLETA" | "COMPROBANTE_INTERNO";
   serieNumero: string;
   clienteNombre: string;
   clienteDocumento: string;
@@ -673,7 +791,12 @@ export interface Comprobante {
 export interface GastoOperativo {
   idGasto: number;
   concepto: string;
-  categoria: 'VIATICOS' | 'TRANSPORTE' | 'MATERIALES_INSUMOS' | 'CALIBRACION' | 'OTROS';
+  categoria:
+    | "VIATICOS"
+    | "TRANSPORTE"
+    | "MATERIALES_INSUMOS"
+    | "CALIBRACION"
+    | "OTROS";
   monto: number;
   fechaGasto: string;
   idOrdenServicio?: number;

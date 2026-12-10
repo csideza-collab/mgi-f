@@ -16,7 +16,7 @@ export interface LoginResponse {
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
-  private readonly apiUrl = 'https://mgi-b.onrender.com/api';
+  private readonly apiUrl = 'https://mgi-b.onrender.com/api/auth';
   private readonly tokenKey = 'mgi_token';
   private readonly userKey = 'mgi_usuario';
 
