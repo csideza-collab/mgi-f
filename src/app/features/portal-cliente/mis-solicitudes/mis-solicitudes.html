@@ -1,0 +1,74 @@
+<div class="modulo-header">
+  <div>
+    <h2>Mis Solicitudes de Servicio</h2>
+    <p>Registra nuevos requerimientos industriales y consulta el avance de tus solicitudes</p>
+  </div>
+</div>
+
+<div class="tabla-card" style="padding: 20px; margin-bottom: 20px;">
+  <h3 style="margin-top: 0; color: var(--mgi-azul);">Nueva Solicitud de Servicio</h3>
+
+  <form (ngSubmit)="enviarSolicitud()">
+    <div class="campo-form">
+      <label>Servicio Principal (Opcional)</label>
+      <select [(ngModel)]="idServicioPrincipal" name="idServicioPrincipal">
+        <option [ngValue]="null">-- Requerimiento general / Alquiler --</option>
+        @for (s of servicios(); track s.idServicio) {
+          <option [ngValue]="s.idServicio">{{ s.nombre }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo-form">
+      <label>Detalle del Requerimiento Industrial y Dirección de Obra</label>
+      <textarea
+        rows="3"
+        [(ngModel)]="descripcionRequerimiento"
+        name="descripcionRequerimiento"
+        placeholder="Describe el servicio técnico o equipo que necesitas, plazos estimados y dirección..."
+        required></textarea>
+    </div>
+
+    @if (mensaje()) {
+      <div class="alerta-msg" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
+        {{ mensaje() }}
+      </div>
+    }
+    @if (error()) {
+      <div class="alerta-msg">{{ error() }}</div>
+    }
+
+    <button type="submit" class="btn-amarillo-sm" [disabled]="enviando()">
+      {{ enviando() ? 'Enviando...' : 'Registrar Solicitud' }}
+    </button>
+  </form>
+</div>
+
+<div class="tabla-card">
+  <table class="tabla-mgi">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Servicio</th>
+        <th>Detalle del Requerimiento</th>
+        <th>Fecha</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (sol of solicitudes(); track sol.idSolicitud) {
+        <tr>
+          <td><strong>{{ sol.codigoSolicitud }}</strong></td>
+          <td>{{ sol.servicioNombre || 'Requerimiento General' }}</td>
+          <td>{{ sol.descripcionRequerimiento }}</td>
+          <td>{{ sol.fechaSolicitud | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td><span class="badge">{{ sol.estado }}</span></td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" style="text-align: center;">Aún no has registrado solicitudes de servicio.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

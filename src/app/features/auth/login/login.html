@@ -40,6 +40,12 @@
           {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
         </button>
 
+        <div style="text-align: center; margin-top: 14px;">
+          <a routerLink="/registro-cliente" style="color: var(--mgi-azul); font-weight: 600; text-decoration: none;">
+            ¿Eres cliente nuevo? Regístrate aquí
+          </a>
+        </div>
+
         <button
           type="button"
           (click)="vista.set('RECUPERAR'); errorMensaje.set(''); infoMensaje.set('')"

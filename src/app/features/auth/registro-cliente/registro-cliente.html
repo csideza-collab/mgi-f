@@ -1,0 +1,100 @@
+<div class="login-wrapper">
+  <div class="login-card" style="max-width: 500px;">
+    <div class="login-header">
+      <span class="brand-tag">MGI S.A.C.</span>
+      <h2>Registro de Cliente</h2>
+      <p>Crea tu cuenta para solicitar servicios y hacer seguimiento a tus órdenes</p>
+    </div>
+
+    <form (ngSubmit)="registrar()" class="login-form">
+      <div style="display: grid; grid-template-columns: 140px 1fr; gap: 10px;">
+        <div class="campo-form">
+          <label>Tipo Doc.</label>
+          <select [(ngModel)]="form.tipoDocumento" name="tipoDocumento" required>
+            <option value="RUC">RUC</option>
+            <option value="DNI">DNI</option>
+          </select>
+        </div>
+
+        <div class="campo-form">
+          <label>N° Documento</label>
+          <input type="text" [(ngModel)]="form.numeroDocumento" name="numeroDocumento" maxlength="11" required />
+        </div>
+      </div>
+
+      <div class="campo-form">
+        <label>Razón Social o Nombre Completo</label>
+        <input type="text" [(ngModel)]="form.nombreRazonSocial" name="nombreRazonSocial" required />
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="campo-form">
+          <label>Correo Electrónico (Usuario)</label>
+          <input type="email" [(ngModel)]="form.correo" name="correo" [readonly]="codigoEnviado()"
+            [style.background]="codigoEnviado() ? '#f1f5f9' : ''" required />
+        </div>
+
+        <div class="campo-form">
+          <label>Teléfono</label>
+          <input type="text" [(ngModel)]="form.telefono" name="telefono" required />
+        </div>
+      </div>
+
+      <div class="campo-form">
+        <label>Dirección</label>
+        <input type="text" [(ngModel)]="form.direccion" name="direccion" required />
+      </div>
+
+      <div class="campo-form">
+        <label>Contraseña</label>
+        <input type="password" [(ngModel)]="form.password" name="password" minlength="6" required />
+      </div>
+
+      @if (codigoEnviado()) {
+      <div class="campo-form"
+        style="background: #eef6ff; padding: 12px; border-radius: 6px; border: 1px solid #bae6fd;">
+        <label>Código de Verificación (6 dígitos enviados a tu correo)</label>
+        <input type="text" [(ngModel)]="form.codigoVerificacion" name="codigoVerificacion" maxlength="6"
+          placeholder="Ej. 482910" required />
+      </div>
+      }
+
+      @if (error()) {
+      <div class="alerta-msg">{{ error() }}</div>
+      }
+
+      @if (exito()) {
+      <div class="alerta-msg" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
+        {{ exito() }}
+      </div>
+      }
+
+      @if (!codigoEnviado()) {
+      <button type="button" class="btn-celeste-sm" style="width: 100%; padding: 10px;" (click)="solicitarCodigo()"
+        [disabled]="cargando()">
+        {{ cargando() ? 'Enviando código...' : 'Verificar Correo y Enviar Código' }}
+      </button>
+      } @else {
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-outline-sm" style="flex: 1;" (click)="cambiarCorreo()" [disabled]="cargando()">
+          Cambiar correo
+        </button>
+        <button type="button" class="btn-outline-sm" style="flex: 1;" (click)="solicitarCodigo()"
+          [disabled]="cargando()">
+          Reenviar código
+        </button>
+        <button type="submit" class="btn-amarillo-sm" style="width: 100%; padding: 10px; margin-top: 4px;"
+          [disabled]="cargando()">
+          {{ cargando() ? 'Creando cuenta...' : 'Confirmar y Crear Cuenta' }}
+        </button>
+      </div>
+      }
+      <div style="text-align: center; margin-top: 16px;">
+        <a routerLink="/login" style="color: #0b4a8c; font-weight: 600; font-size: 0.9rem; text-decoration: none;">
+          ← Volver al inicio de sesión
+        </a>
+      </div>
+    
+    </form>
+  </div>
+</div>

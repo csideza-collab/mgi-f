@@ -1,0 +1,92 @@
+<div class="modulo-header">
+  <div>
+    <h2>Mis Órdenes de Servicio y Conformidad</h2>
+    <p>Supervisa la ejecución de tus servicios contratados y confirma tu visto bueno al finalizar</p>
+  </div>
+</div>
+
+@if (mensaje()) {
+  <div class="alerta-msg" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste); margin-bottom: 16px;">
+    {{ mensaje() }}
+  </div>
+}
+
+<div class="tabla-card">
+  <table class="tabla-mgi">
+    <thead>
+      <tr>
+        <th>N° Orden</th>
+        <th>Servicio</th>
+        <th>Técnico Asignado</th>
+        <th>Fechas Programadas</th>
+        <th>Monto</th>
+        <th>Ejecución</th>
+        <th>Conformidad</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (o of ordenes(); track o.idOrdenServicio) {
+        <tr>
+          <td><strong>{{ o.numeroOrden }}</strong></td>
+          <td>{{ o.servicioNombre }}</td>
+          <td>{{ o.tecnicoNombre }}</td>
+          <td>{{ o.fechaProgramadaInicio }} al {{ o.fechaProgramadaFin }}</td>
+          <td>S/ {{ o.montoAcordado | number:'1.2-2' }}</td>
+          <td><span class="badge">{{ o.estadoEjecucion }}</span></td>
+          <td><span class="badge">{{ o.estadoConformidad }}</span></td>
+          <td>
+            @if (o.estadoConformidad === 'PENDIENTE' && o.estadoEjecucion === 'TERMINADA') {
+              <button type="button" class="btn-amarillo-sm" (click)="abrirModalConformidad(o)">
+                Confirmar Conformidad
+              </button>
+            } @else if (o.estadoConformidad === 'CONFORME') {
+              <span style="color: green; font-weight: 600;">Visto bueno registrado</span>
+            } @else {
+              <small>En ejecución</small>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" style="text-align: center;">No tienes órdenes de servicio registradas todavía.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (ordenSeleccionada()) {
+  <div class="modal-backdrop">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>Conformidad — {{ ordenSeleccionada()?.numeroOrden }}</h3>
+        <button type="button" class="btn-outline-sm" (click)="ordenSeleccionada.set(null)">Cerrar</button>
+      </div>
+
+      <form (ngSubmit)="guardarConformidad()" class="modal-body">
+        <div class="campo-form">
+          <label>Resultado de la evaluación del servicio</label>
+          <select [(ngModel)]="estadoConformidad" name="estadoConformidad" required>
+            <option value="CONFORME">CONFORME — Servicio recibido a satisfacción</option>
+            <option value="CON_RECLAMO">CON OBSERVACIÓN / RECLAMO — Requiere subsanación</option>
+          </select>
+        </div>
+
+        <div class="campo-form">
+          <label>Comentarios u observaciones</label>
+          <textarea
+            rows="3"
+            [(ngModel)]="observacionesConformidad"
+            name="observacionesConformidad"
+            placeholder="Indica tus comentarios sobre el trabajo realizado..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-sm" (click)="ordenSeleccionada.set(null)">Cancelar</button>
+          <button type="submit" class="btn-amarillo-sm">Enviar Confirmación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -16,14 +16,22 @@ import { Gastos } from './features/facturacion/gastos/gastos';
 import { Usuarios } from './features/admin/usuarios/usuarios';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guards';
+import { RegistroCliente } from './features/auth/registro-cliente/registro-cliente';
+import { CatalogoCliente } from './features/portal-cliente/catalogo-cliente/catalogo-cliente';
+import { MisSolicitudes } from './features/portal-cliente/mis-solicitudes/mis-solicitudes';
+import { MisOrdenes } from './features/portal-cliente/mis-ordenes/mis-ordenes';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
+  { path: 'registro-cliente', component: RegistroCliente },
   {
     path: '',
     component: Layout,
     canActivate: [authGuard],
     children: [
+      { path: 'cliente/catalogo', component: CatalogoCliente },
+      { path: 'cliente/solicitudes', component: MisSolicitudes },
+      { path: 'cliente/ordenes', component: MisOrdenes },
       { path: 'dashboard', component: Dashboard },
       { path: 'clientes', component: Clientes },
       { path: 'servicios', component: Servicios },

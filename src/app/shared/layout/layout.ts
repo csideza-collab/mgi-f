@@ -28,7 +28,16 @@ export class Layout implements OnInit {
     return rol.includes('admin') || rol.includes('gerencia');
   });
 
+  esCliente = computed(() => {
+    const rol = (this.authService.usuarioActual()?.rol || '').toLowerCase();
+    return rol.includes('cliente');
+  });
+
   ngOnInit() {
+    if (this.esCliente() && this.router.url === '/dashboard') {
+      this.router.navigate(['/cliente/catalogo']);
+    }
+
     this.route.queryParamMap.subscribe((params) => {
       if (params.get('cambiarClave') === '1') {
         this.abrirCambioClave();
@@ -63,4 +72,6 @@ export class Layout implements OnInit {
   cerrarSesion() {
     this.authService.logout();
   }
+
+  
 }

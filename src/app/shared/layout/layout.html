@@ -6,31 +6,44 @@
     </div>
 
     <nav class="menu">
-      <div class="menu-grupo">PRINCIPAL</div>
-      <a routerLink="/dashboard" routerLinkActive="activo" class="menu-item">
-        Dashboard Financiero
-      </a>
+      @if (esCliente()) {
+        <div class="menu-grupo">PORTAL CLIENTE</div>
+        <a routerLink="/cliente/catalogo" routerLinkActive="activo" class="menu-item">
+          Catálogo de Servicios
+        </a>
+        <a routerLink="/cliente/solicitudes" routerLinkActive="activo" class="menu-item">
+          Mis Solicitudes
+        </a>
+        <a routerLink="/cliente/ordenes" routerLinkActive="activo" class="menu-item">
+          Mis Órdenes y Conformidad
+        </a>
+      } @else {
+        <div class="menu-grupo">PRINCIPAL</div>
+        <a routerLink="/dashboard" routerLinkActive="activo" class="menu-item">
+          Dashboard Financiero
+        </a>
 
-      <div class="menu-grupo">CATÁLOGOS E INVENTARIO</div>
-      <a routerLink="/clientes" routerLinkActive="activo" class="menu-item">Clientes</a>
-      <a routerLink="/servicios" routerLinkActive="activo" class="menu-item">Servicios</a>
-      <a routerLink="/productos" routerLinkActive="activo" class="menu-item">Productos y Kardex</a>
-      <a routerLink="/equipos" routerLinkActive="activo" class="menu-item">Equipos</a>
+        <div class="menu-grupo">CATÁLOGOS E INVENTARIO</div>
+        <a routerLink="/clientes" routerLinkActive="activo" class="menu-item">Clientes</a>
+        <a routerLink="/servicios" routerLinkActive="activo" class="menu-item">Servicios</a>
+        <a routerLink="/productos" routerLinkActive="activo" class="menu-item">Productos y Kardex</a>
+        <a routerLink="/equipos" routerLinkActive="activo" class="menu-item">Equipos</a>
 
-      <div class="menu-grupo">OPERACIONES</div>
-      <a routerLink="/solicitudes" routerLinkActive="activo" class="menu-item">Solicitudes</a>
-      <a routerLink="/cotizaciones" routerLinkActive="activo" class="menu-item">Cotizaciones</a>
-      <a routerLink="/ordenes-servicio" routerLinkActive="activo" class="menu-item">Órdenes de Servicio</a>
-      <a routerLink="/alquileres" routerLinkActive="activo" class="menu-item">Alquileres</a>
+        <div class="menu-grupo">OPERACIONES</div>
+        <a routerLink="/solicitudes" routerLinkActive="activo" class="menu-item">Solicitudes</a>
+        <a routerLink="/cotizaciones" routerLinkActive="activo" class="menu-item">Cotizaciones</a>
+        <a routerLink="/ordenes-servicio" routerLinkActive="activo" class="menu-item">Órdenes de Servicio</a>
+        <a routerLink="/alquileres" routerLinkActive="activo" class="menu-item">Alquileres</a>
 
-      <div class="menu-grupo">FACTURACIÓN Y CAJA</div>
-      <a routerLink="/ventas" routerLinkActive="activo" class="menu-item">Ventas</a>
-      <a routerLink="/pagos" routerLinkActive="activo" class="menu-item">Pagos y Comprobantes</a>
-      <a routerLink="/gastos" routerLinkActive="activo" class="menu-item">Gastos Operativos</a>
+        <div class="menu-grupo">FACTURACIÓN Y CAJA</div>
+        <a routerLink="/ventas" routerLinkActive="activo" class="menu-item">Ventas</a>
+        <a routerLink="/pagos" routerLinkActive="activo" class="menu-item">Pagos y Comprobantes</a>
+        <a routerLink="/gastos" routerLinkActive="activo" class="menu-item">Gastos Operativos</a>
 
-      @if (esAdminOGerencia()) {
-        <div class="menu-grupo">ADMINISTRACIÓN</div>
-        <a routerLink="/usuarios" routerLinkActive="activo" class="menu-item">Usuarios y Bitácora</a>
+        @if (esAdminOGerencia()) {
+          <div class="menu-grupo">ADMINISTRACIÓN</div>
+          <a routerLink="/usuarios" routerLinkActive="activo" class="menu-item">Usuarios y Bitácora</a>
+        }
       }
     </nav>
   </aside>

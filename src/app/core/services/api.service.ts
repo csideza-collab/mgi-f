@@ -110,6 +110,10 @@ export class ApiService {
     return this.http.put<Cliente>(`${this.baseUrl}/clientes/${id}/estado`, { estado });
   }
 
+  enviarCodigoRegistroCliente(data: any) {
+    return this.http.post<any>(`${this.baseUrl}/auth/enviar-codigo-registro`, data);
+  }
+
   // Servicios
   listarServicios(soloActivos = false): Observable<Servicio[]> {
     const params = new HttpParams().set('soloActivos', soloActivos);
@@ -441,6 +445,35 @@ export class ApiService {
 
   listarOrdenesProximasVencer(): Observable<OrdenServicio[]> {
     return this.http.get<OrdenServicio[]>(`${this.baseUrl}/ordenes-servicio/proximas-vencer`);
+  }
+
+  // --- PORTAL CLIENTE ---
+  registrarClientePublico(data: any) {
+    return this.http.post<any>(`${this.baseUrl}/auth/registro-cliente`, data);
+  }
+
+  listarServiciosPublico() {
+    return this.http.get<any[]>(`${this.baseUrl}/servicios`);
+  }
+
+  listarEquiposPublico() {
+    return this.http.get<any[]>(`${this.baseUrl}/equipos`);
+  }
+
+  listarMisSolicitudes() {
+    return this.http.get<any[]>(`${this.baseUrl}/solicitudes/mis-solicitudes`);
+  }
+
+  registrarSolicitudCliente(data: { idServicioPrincipal: number | null; descripcionRequerimiento: string }) {
+    return this.http.post<any>(`${this.baseUrl}/solicitudes/cliente`, data);
+  }
+
+  listarMisOrdenes() {
+    return this.http.get<any[]>(`${this.baseUrl}/ordenes-servicio/mis-ordenes`);
+  }
+
+  confirmarConformidadOrden(idOrden: number, payload: { estadoConformidad: 'CONFORME' | 'CON_RECLAMO'; observacionesConformidad: string }) {
+    return this.http.put<any>(`${this.baseUrl}/ordenes-servicio/${idOrden}/conformidad`, payload);
   }
 }
 

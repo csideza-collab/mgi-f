@@ -1,0 +1,76 @@
+<div class="modulo-header">
+  <div>
+    <h2>Catálogo de Servicios y Equipos Disponibles</h2>
+    <p>Consulta nuestros servicios técnicos industriales y equipos disponibles para alquiler</p>
+  </div>
+</div>
+
+<h3 style="margin: 16px 0 10px; color: var(--mgi-azul);">Servicios Técnicos Industriales</h3>
+<div class="tabla-card">
+  <table class="tabla-mgi">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Servicio</th>
+        <th>Descripción</th>
+        <th>Tarifa Referencial</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of servicios(); track s.idServicio) {
+        <tr>
+          <td><strong>{{ s.codigo || 'SRV-' + s.idServicio }}</strong></td>
+          <td>{{ s.nombre }}</td>
+          <td>{{ s.descripcion || 'Servicio técnico especializado' }}</td>
+          <td>S/ {{ s.tarifaComercial | number:'1.2-2' }}</td>
+          <td>
+            <button type="button" class="btn-amarillo-sm" (click)="solicitarServicio(s)">
+              Solicitar Servicio
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" style="text-align: center;">
+            {{ cargando() ? 'Cargando catálogo...' : 'No hay servicios disponibles por el momento.' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<h3 style="margin: 24px 0 10px; color: var(--mgi-azul);">Equipos Disponibles para Alquiler</h3>
+<div class="tabla-card">
+  <table class="tabla-mgi">
+    <thead>
+      <tr>
+        <th>Equipo</th>
+        <th>Marca / Modelo</th>
+        <th>Tarifa Diaria</th>
+        <th>Disponibilidad</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (e of equipos(); track e.idEquipo) {
+        <tr>
+          <td><strong>{{ e.nombre }}</strong></td>
+          <td>{{ e.marca }} {{ e.modelo }}</td>
+          <td>S/ {{ (e.tarifaAlquilerDia || e.precioAlquiler || 0) | number:'1.2-2' }}</td>
+          <td>{{ e.estadoEquipo || 'DISPONIBLE' }}</td>
+          <td>
+            <button type="button" class="btn-celeste-sm" (click)="solicitarEquipo(e)">
+              Solicitar Alquiler
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" style="text-align: center;">No hay equipos listados actualmente.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
