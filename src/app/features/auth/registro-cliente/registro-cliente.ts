@@ -31,6 +31,7 @@ export class RegistroCliente {
   cargando = signal(false);
   error = signal('');
   exito = signal('');
+  verPassword = signal(false);
 
   solicitarCodigo() {
     this.error.set('');

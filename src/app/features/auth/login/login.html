@@ -4,109 +4,272 @@
       <span class="badge-celeste">MGI S.A.C.</span>
       <h1>Gestión Industrial y Servicios</h1>
       <p>
-        @if (vista() === 'LOGIN') {
-          Ingresa con tus credenciales corporativas
-        } @else if (vista() === 'RECUPERAR') {
-          Recuperación de acceso al sistema
-        } @else {
-          Establecer nueva contraseña
-        }
+        @if (vista() === 'LOGIN') { Ingresa con tus credenciales corporativas }
+        @else if (vista() === 'RECUPERAR') { Recuperación de acceso al sistema }
+        @else { Establecer nueva contraseña }
       </p>
     </div>
 
     @if (vista() === 'LOGIN') {
-      <form (ngSubmit)="onSubmit()" class="login-form">
-        <div class="campo">
-          <label for="correo">Correo electrónico</label>
-          <input id="correo" type="email" [(ngModel)]="correo" name="correo" placeholder="admin@mgi.com.pe" required />
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input
+          id="correo"
+          type="email"
+          [(ngModel)]="correo"
+          name="correo"
+          placeholder="admin@mgi.com.pe"
+          required
+        />
+      </div>
+
+      <div class="campo-form">
+        <label>Contraseña</label>
+        <div style="position: relative; display: flex; align-items: center">
+          <input
+            [type]="verPassword() ? 'text' : 'password'"
+            [(ngModel)]="password"
+            name="password"
+            style="width: 100%; padding-right: 42px"
+            required
+          />
+          <button
+            type="button"
+            (click)="verPassword.set(!verPassword())"
+            [title]="verPassword() ? 'Ocultar contraseña' : 'Ver contraseña'"
+            style="
+              position: absolute;
+              right: 10px;
+              background: none;
+              border: none;
+              cursor: pointer;
+              color: #64748b;
+              display: flex;
+              align-items: center;
+              padding: 4px;
+            "
+          >
+            @if (verPassword()) {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+              />
+              <path
+                d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+              />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            } @else {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            }
+          </button>
         </div>
+      </div>
 
-        <div class="campo">
-          <label for="password">Contraseña</label>
-          <input id="password" type="password" [(ngModel)]="password" name="password" placeholder="••••••••" required />
-        </div>
+      @if (infoMensaje()) {
+      <div
+        class="alerta-error"
+        style="
+          background: var(--mgi-celeste-suave);
+          border-left-color: var(--mgi-celeste);
+        "
+      >
+        {{ infoMensaje() }}
+      </div>
+      } @if (errorMensaje()) {
+      <div class="alerta-error">{{ errorMensaje() }}</div>
+      }
 
-        @if (infoMensaje()) {
-          <div class="alerta-error" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
-            {{ infoMensaje() }}
-          </div>
-        }
+      <button type="submit" class="btn-amarillo" [disabled]="cargando()">
+        {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
+      </button>
 
-        @if (errorMensaje()) {
-          <div class="alerta-error">{{ errorMensaje() }}</div>
-        }
-
-        <button type="submit" class="btn-amarillo" [disabled]="cargando()">
-          {{ cargando() ? 'Ingresando...' : 'Iniciar sesión' }}
-        </button>
-
-        <div style="text-align: center; margin-top: 14px;">
-          <a routerLink="/registro-cliente" style="color: var(--mgi-azul); font-weight: 600; text-decoration: none;">
-            ¿Eres cliente nuevo? Regístrate aquí
-          </a>
-        </div>
-
-        <button
-          type="button"
-          (click)="vista.set('RECUPERAR'); errorMensaje.set(''); infoMensaje.set('')"
-          style="background: none; border: none; color: var(--mgi-azul); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center;"
+      <div style="text-align: center; margin-top: 14px">
+        <a
+          routerLink="/registro-cliente"
+          style="
+            color: var(--mgi-azul);
+            font-weight: 600;
+            text-decoration: none;
+          "
         >
-          ¿Olvidaste tu contraseña?
-        </button>
-      </form>
-    }
+          ¿Eres cliente nuevo? Regístrate aquí
+        </a>
+      </div>
 
-    @if (vista() === 'RECUPERAR') {
-      <form (ngSubmit)="solicitarRecuperacion()" class="login-form">
-        <div class="campo">
-          <label>Correo corporativo registrado</label>
-          <input type="email" [(ngModel)]="correoRecuperacion" name="correoRecuperacion" required />
+      <button
+        type="button"
+        (click)="vista.set('RECUPERAR'); errorMensaje.set(''); infoMensaje.set('')"
+        style="
+          background: none;
+          border: none;
+          color: var(--mgi-azul);
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+          text-align: center;
+        "
+      >
+        ¿Olvidaste tu contraseña?
+      </button>
+    </form>
+    } @if (vista() === 'RECUPERAR') {
+    <form (ngSubmit)="solicitarRecuperacion()" class="login-form">
+      <div class="campo">
+        <label>Correo corporativo registrado</label>
+        <input
+          type="email"
+          [(ngModel)]="correoRecuperacion"
+          name="correoRecuperacion"
+          required
+        />
+      </div>
+
+      @if (errorMensaje()) {
+      <div class="alerta-error">{{ errorMensaje() }}</div>
+      }
+
+      <button type="submit" class="btn-amarillo" [disabled]="cargando()">
+        {{ cargando() ? 'Generando token...' : 'Solicitar token de recuperación'
+        }}
+      </button>
+
+      <button
+        type="button"
+        (click)="vista.set('LOGIN')"
+        style="
+          background: none;
+          border: none;
+          color: var(--mgi-texto-muted);
+          font-size: 13px;
+          cursor: pointer;
+        "
+      >
+        Volver al inicio de sesión
+      </button>
+    </form>
+    } @if (vista() === 'RESTABLECER') {
+    <form (ngSubmit)="confirmarRestablecimiento()" class="login-form">
+      @if (infoMensaje()) {
+      <div
+        class="alerta-error"
+        style="
+          background: var(--mgi-celeste-suave);
+          border-left-color: var(--mgi-celeste);
+        "
+      >
+        {{ infoMensaje() }}
+      </div>
+      }
+
+      <div class="campo">
+        <label>Token de recuperación</label>
+        <input
+          type="text"
+          [(ngModel)]="tokenRecuperacion"
+          name="tokenRecuperacion"
+          required
+        />
+      </div>
+
+      <div class="campo-form">
+        <label>Nueva contraseña</label>
+        <div style="position: relative; display: flex; align-items: center">
+          <input
+            [type]="verNuevaPassword() ? 'text' : 'password'"
+            [(ngModel)]="nuevaPassword"
+            name="nuevaPassword"
+            style="width: 100%; padding-right: 42px"
+            required
+          />
+          <button
+            type="button"
+            (click)="verNuevaPassword.set(!verNuevaPassword())"
+            [title]="verNuevaPassword() ? 'Ocultar contraseña' : 'Ver contraseña'"
+            style="
+              position: absolute;
+              right: 10px;
+              background: none;
+              border: none;
+              cursor: pointer;
+              color: #64748b;
+              display: flex;
+              align-items: center;
+              padding: 4px;
+            "
+          >
+            @if (verNuevaPassword()) {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"
+              />
+              <path
+                d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"
+              />
+              <line x1="1" y1="1" x2="23" y2="23" />
+            </svg>
+            } @else {
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            }
+          </button>
         </div>
+      </div>
 
-        @if (errorMensaje()) {
-          <div class="alerta-error">{{ errorMensaje() }}</div>
-        }
+      @if (errorMensaje()) {
+      <div class="alerta-error">{{ errorMensaje() }}</div>
+      }
 
-        <button type="submit" class="btn-amarillo" [disabled]="cargando()">
-          {{ cargando() ? 'Generando token...' : 'Solicitar token de recuperación' }}
-        </button>
-
-        <button
-          type="button"
-          (click)="vista.set('LOGIN')"
-          style="background: none; border: none; color: var(--mgi-texto-muted); font-size: 13px; cursor: pointer;"
-        >
-          Volver al inicio de sesión
-        </button>
-      </form>
-    }
-
-    @if (vista() === 'RESTABLECER') {
-      <form (ngSubmit)="confirmarRestablecimiento()" class="login-form">
-        @if (infoMensaje()) {
-          <div class="alerta-error" style="background: var(--mgi-celeste-suave); border-left-color: var(--mgi-celeste);">
-            {{ infoMensaje() }}
-          </div>
-        }
-
-        <div class="campo">
-          <label>Token de recuperación</label>
-          <input type="text" [(ngModel)]="tokenRecuperacion" name="tokenRecuperacion" required />
-        </div>
-
-        <div class="campo">
-          <label>Nueva contraseña</label>
-          <input type="password" [(ngModel)]="nuevaPassword" name="nuevaPassword" required />
-        </div>
-
-        @if (errorMensaje()) {
-          <div class="alerta-error">{{ errorMensaje() }}</div>
-        }
-
-        <button type="submit" class="btn-amarillo" [disabled]="cargando()">
-          {{ cargando() ? 'Guardando...' : 'Restablecer contraseña' }}
-        </button>
-      </form>
+      <button type="submit" class="btn-amarillo" [disabled]="cargando()">
+        {{ cargando() ? 'Guardando...' : 'Restablecer contraseña' }}
+      </button>
+    </form>
     }
   </div>
 </div>
